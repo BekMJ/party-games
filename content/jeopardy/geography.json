@@ -1,0 +1,20 @@
+{
+  "name": "Geography",
+  "clues": [
+    { "level": 1, "q": "The capital city of Australia.", "a": "Canberra", "wrong": ["Sydney", "Melbourne", "Perth"] },
+    { "level": 1, "q": "The capital city of Canada.", "a": "Ottawa", "wrong": ["Toronto", "Montreal", "Vancouver"] },
+    { "level": 1, "q": "The capital city of Turkey.", "a": "Ankara", "wrong": ["Istanbul", "Izmir", "Bursa"] },
+    { "level": 2, "q": "The deepest lake in the world.", "a": "Lake Baikal", "wrong": ["Lake Tanganyika", "Caspian Sea", "Crater Lake"] },
+    { "level": 2, "q": "Mount Kilimanjaro, Africa's highest mountain, stands in this country.", "a": "Tanzania", "wrong": ["Kenya", "Uganda", "Ethiopia"] },
+    { "level": 2, "q": "The largest landlocked country in the world by area.", "a": "Kazakhstan", "wrong": ["Mongolia", "Chad", "Niger"] },
+    { "level": 3, "q": "The largest country in Africa by area.", "a": "Algeria", "wrong": ["DR Congo", "Sudan", "Libya"] },
+    { "level": 3, "q": "The country completely surrounded by South Africa.", "a": "Lesotho", "wrong": ["Eswatini", "Botswana", "Namibia"] },
+    { "level": 3, "q": "The only country whose national flag is neither a rectangle nor a square.", "a": "Nepal", "wrong": ["Switzerland", "Bhutan", "Vatican City"] },
+    { "level": 4, "q": "Counting its overseas territories, this country spans the most time zones.", "a": "France", "wrong": ["Russia", "United States", "United Kingdom"] },
+    { "level": 4, "q": "Along with Liechtenstein, one of only two doubly landlocked countries.", "a": "Uzbekistan", "wrong": ["Kazakhstan", "Afghanistan", "Turkmenistan"] },
+    { "level": 4, "q": "The only African country with Spanish as an official language.", "a": "Equatorial Guinea", "wrong": ["Guinea-Bissau", "Mozambique", "Cape Verde"] },
+    { "level": 5, "q": "The lowest point on the African continent, a salt lake in Djibouti.", "a": "Lake Assal", "wrong": ["Qattara Depression", "Danakil Depression", "Lake Turkana"] },
+    { "level": 5, "q": "Ojos del Salado, the world's highest volcano, lies on the border of Chile and this country.", "a": "Argentina", "wrong": ["Bolivia", "Peru", "Ecuador"] },
+    { "level": 5, "q": "The major river that crosses the equator twice.", "a": "Congo River", "wrong": ["Amazon River", "Nile River", "Niger River"] }
+  ]
+}

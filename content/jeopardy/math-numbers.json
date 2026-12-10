@@ -1,0 +1,20 @@
+{
+  "name": "Math & Numbers",
+  "clues": [
+    { "level": 1, "q": "The smallest prime number.", "a": "2", "wrong": ["1", "3", "0"] },
+    { "level": 1, "q": "Number of zeros in one billion (US short scale).", "a": "9", "wrong": ["6", "12", "10"] },
+    { "level": 1, "q": "Number of sides on a dodecagon.", "a": "12", "wrong": ["20", "10", "14"] },
+    { "level": 2, "q": "The value of 0! (zero factorial).", "a": "1", "wrong": ["0", "Undefined", "Infinity"] },
+    { "level": 2, "q": "The Roman numeral for 500.", "a": "D", "wrong": ["L", "M", "C"] },
+    { "level": 2, "q": "Number of edges on a cube.", "a": "12", "wrong": ["8", "6", "24"] },
+    { "level": 3, "q": "The second perfect number, after 6.", "a": "28", "wrong": ["12", "24", "36"] },
+    { "level": 3, "q": "The golden ratio, rounded to three decimal places.", "a": "1.618", "wrong": ["1.414", "1.732", "1.681"] },
+    { "level": 3, "q": "Number of Platonic solids (convex regular polyhedra).", "a": "5", "wrong": ["4", "6", "7"] },
+    { "level": 4, "q": "How many prime numbers are less than 100.", "a": "25", "wrong": ["24", "26", "30"] },
+    { "level": 4, "q": "The smallest number expressible as the sum of two positive cubes in two different ways.", "a": "1729", "wrong": ["1728", "4104", "1001"] },
+    { "level": 4, "q": "For any convex polyhedron, vertices minus edges plus faces always equals this.", "a": "2", "wrong": ["0", "1", "-2"] },
+    { "level": 5, "q": "Mathematician who proved the Poincare conjecture and turned down the Fields Medal.", "a": "Grigori Perelman", "wrong": ["Terence Tao", "Andrew Wiles", "Alexander Grothendieck"] },
+    { "level": 5, "q": "With Kenneth Appel, he proved the four color theorem by computer in 1976.", "a": "Wolfgang Haken", "wrong": ["Paul Erdos", "John Conway", "William Tutte"] },
+    { "level": 5, "q": "Gauss showed in 1796 that a regular polygon with this many sides is constructible.", "a": "17", "wrong": ["13", "19", "11"] }
+  ]
+}

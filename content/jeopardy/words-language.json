@@ -1,0 +1,20 @@
+{
+  "name": "Words & Language",
+  "clues": [
+    { "level": 1, "q": "The word 'alphabet' comes from the first two letters of this language.", "a": "Greek", "wrong": ["Latin", "Arabic", "Sanskrit"] },
+    { "level": 1, "q": "The most frequently used letter in written English.", "a": "E", "wrong": ["A", "T", "S"] },
+    { "level": 1, "q": "A word or phrase that reads the same forwards and backwards.", "a": "Palindrome", "wrong": ["Anagram", "Homonym", "Ambigram"] },
+    { "level": 2, "q": "An abbreviation pronounced as a word, like NASA or scuba.", "a": "Acronym", "wrong": ["Initialism", "Portmanteau", "Contraction"] },
+    { "level": 2, "q": "The word 'robot' comes from this language, where it relates to forced labor.", "a": "Czech", "wrong": ["Polish", "Russian", "German"] },
+    { "level": 2, "q": "The number of letters in the modern Greek alphabet.", "a": "24", "wrong": ["26", "22", "28"] },
+    { "level": 3, "q": "The ampersand (&) began as a stylized form of this Latin word.", "a": "Et", "wrong": ["Ad", "Ex", "Cum"] },
+    { "level": 3, "q": "'Muscle' comes from a Latin word meaning 'little' this animal.", "a": "Mouse", "wrong": ["Snake", "Fish", "Rabbit"] },
+    { "level": 3, "q": "The name of the punctuation mark that fuses ? and ! into one symbol.", "a": "Interrobang", "wrong": ["Octothorpe", "Asterism", "Guillemet"] },
+    { "level": 4, "q": "The name of the paragraph mark ¶.", "a": "Pilcrow", "wrong": ["Obelus", "Section sign", "Dagger"] },
+    { "level": 4, "q": "A word that is its own opposite, like 'cleave' or 'sanction'.", "a": "Contronym", "wrong": ["Antonym", "Heteronym", "Retronym"] },
+    { "level": 4, "q": "The writing system King Sejong the Great proclaimed in 1446.", "a": "Hangul", "wrong": ["Hanja", "Katakana", "Hiragana"] },
+    { "level": 5, "q": "The two dots in 'naïve' are properly called this, not an umlaut.", "a": "Diaeresis", "wrong": ["Cedilla", "Macron", "Breve"] },
+    { "level": 5, "q": "A script that writes only consonants, like Hebrew or Arabic.", "a": "Abjad", "wrong": ["Abugida", "Syllabary", "Logography"] },
+    { "level": 5, "q": "This Old English letter, þ, is why 'the' was once printed as 'ye'.", "a": "Thorn", "wrong": ["Eth", "Wynn", "Ash"] }
+  ]
+}

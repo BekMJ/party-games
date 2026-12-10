@@ -1,0 +1,20 @@
+{
+  "name": "Human Body",
+  "clues": [
+    { "level": 1, "q": "The largest organ of the human body.", "a": "Skin", "wrong": ["Liver", "Brain", "Lungs"] },
+    { "level": 1, "q": "The longest bone in the human body.", "a": "Femur", "wrong": ["Tibia", "Humerus", "Fibula"] },
+    { "level": 1, "q": "Blood type considered the universal red-cell donor.", "a": "O negative", "wrong": ["AB positive", "O positive", "AB negative"] },
+    { "level": 2, "q": "The smallest bone in the human body.", "a": "Stapes", "wrong": ["Incus", "Malleus", "Hyoid"] },
+    { "level": 2, "q": "Number of bones in a typical adult human skeleton.", "a": "206", "wrong": ["212", "196", "208"] },
+    { "level": 2, "q": "Number of permanent adult teeth, including the wisdom teeth.", "a": "32", "wrong": ["28", "30", "36"] },
+    { "level": 3, "q": "Brain region at the back of the skull that coordinates balance and fine movement.", "a": "Cerebellum", "wrong": ["Cerebrum", "Medulla", "Hypothalamus"] },
+    { "level": 3, "q": "The heart valve between the left atrium and the left ventricle.", "a": "Mitral", "wrong": ["Tricuspid", "Aortic", "Pulmonary"] },
+    { "level": 3, "q": "The longest nerve in the human body.", "a": "Sciatic", "wrong": ["Vagus", "Femoral", "Ulnar"] },
+    { "level": 4, "q": "Cluster of cells in the right atrium that acts as the heart's natural pacemaker.", "a": "Sinoatrial node", "wrong": ["Atrioventricular node", "Bundle of His", "Purkinje fibers"] },
+    { "level": 4, "q": "Cells of the pancreatic islets that secrete insulin.", "a": "Beta cells", "wrong": ["Alpha cells", "Delta cells", "Acinar cells"] },
+    { "level": 4, "q": "Oxygen-binding protein that stores oxygen in muscle tissue.", "a": "Myoglobin", "wrong": ["Hemoglobin", "Myosin", "Ferritin"] },
+    { "level": 5, "q": "Cranial nerve number X.", "a": "Vagus", "wrong": ["Glossopharyngeal", "Accessory", "Hypoglossal"] },
+    { "level": 5, "q": "The most commonly fractured of the eight carpal bones of the wrist.", "a": "Scaphoid", "wrong": ["Lunate", "Hamate", "Trapezium"] },
+    { "level": 5, "q": "Hormone made mainly by the kidneys that stimulates red blood cell production.", "a": "Erythropoietin", "wrong": ["Renin", "Aldosterone", "Thrombopoietin"] }
+  ]
+}

@@ -169,6 +169,32 @@ const SCREENS = {
     });
   },
 
+  // Several toggles (the server tracks which are on) plus action buttons below.
+  // {screen:'multi', title, text, action, options:[{label, value, on, disabled}],
+  //  buttons:[{label, action, value, primary}]}
+  multi(el, g) {
+    el.innerHTML = `
+      <h2>${esc(g.title)}</h2>
+      ${g.text ? `<p class="text">${esc(g.text)}</p>` : ''}
+      <div class="multi">
+        ${g.options.map((o, i) => `
+          <button class="opt ${o.on ? 'on' : ''}" data-i="${i}" ${o.disabled ? 'disabled' : ''}>${o.on ? '✓ ' : ''}${esc(o.label)}</button>`).join('')}
+      </div>
+      <div class="multibar">
+        ${(g.buttons || []).map((b, i) => `<button class="${b.primary ? 'big' : 'size'}" data-b="${i}">${esc(b.label)}</button>`).join('')}
+      </div>`;
+    el.querySelectorAll('.multi .opt').forEach(btn => {
+      btn.onclick = () => send(g.action, g.options[btn.dataset.i].value);
+    });
+    el.querySelectorAll('[data-b]').forEach(btn => {
+      btn.onclick = () => {
+        const b = g.buttons[btn.dataset.b];
+        btn.disabled = true;
+        send(b.action, b.value);
+      };
+    });
+  },
+
   buzz(el, g) {
     el.innerHTML = `
       <h2>${esc(g.title)}</h2>

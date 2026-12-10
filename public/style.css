@@ -353,3 +353,22 @@ body.host { font-size: clamp(16px, 1.55vw, 30px); min-height: 100vh; }
 }
 .soundbtn:hover { color: var(--text); background: var(--glass-2); }
 .soundbtn.needs-click { color: var(--bg); background: var(--accent); border-color: var(--accent); font-weight: 700; }
+
+/* Multi-select toggles (phone) and Jeopardy category picker (TV) */
+.multi { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.multi .opt { padding: .8em .5em; font-size: 1em; }
+.opt.on, .catchip.on { border: 2px solid var(--accent); background: rgba(255, 207, 74, .18); }
+.opt:disabled:not(.on) { opacity: .4; }
+.multibar {
+  position: sticky; bottom: 0; display: flex; gap: 10px; align-items: center; justify-content: center;
+  padding: 14px 0 calc(14px + env(safe-area-inset-bottom)); margin-top: 10px;
+  background: linear-gradient(transparent, var(--bg) 35%);
+}
+.multibar .big { flex: 1; margin: 0; }
+.catgrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: .6em; margin: 1em 0; }
+.catchip {
+  font: inherit; font-size: .85em; font-weight: 800; color: var(--text); cursor: pointer;
+  background: var(--glass); border: 1px solid var(--line); border-radius: 14px; padding: .8em .4em;
+}
+.catchip:hover:not(:disabled) { background: var(--glass-2); }
+.catchip:disabled:not(.on) { opacity: .35; cursor: default; }

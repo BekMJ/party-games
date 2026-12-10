@@ -1,0 +1,20 @@
+{
+  "name": "Literature",
+  "clues": [
+    { "level": 1, "q": "The author of the 1818 novel 'Frankenstein'.", "a": "Mary Shelley", "wrong": ["Percy Shelley", "Bram Stoker", "Lord Byron"] },
+    { "level": 1, "q": "In Juliet's line 'Wherefore art thou Romeo?', 'wherefore' means this.", "a": "Why", "wrong": ["Where", "When", "How"] },
+    { "level": 1, "q": "The author of 'Nineteen Eighty-Four'.", "a": "George Orwell", "wrong": ["Aldous Huxley", "Ray Bradbury", "H. G. Wells"] },
+    { "level": 2, "q": "The author of 'Jane Eyre'.", "a": "Charlotte Bronte", "wrong": ["Emily Bronte", "Anne Bronte", "Jane Austen"] },
+    { "level": 2, "q": "The narrator of 'The Great Gatsby'.", "a": "Nick Carraway", "wrong": ["Jay Gatsby", "Tom Buchanan", "Jordan Baker"] },
+    { "level": 2, "q": "The poet who guides Dante through Hell in the 'Inferno'.", "a": "Virgil", "wrong": ["Beatrice", "Homer", "Ovid"] },
+    { "level": 3, "q": "The fictional Alabama town where 'To Kill a Mockingbird' is set.", "a": "Maycomb", "wrong": ["Macon", "Mayfield", "Monroeville"] },
+    { "level": 3, "q": "Captain Ahab's whaling ship in 'Moby-Dick'.", "a": "Pequod", "wrong": ["Nautilus", "Hispaniola", "Essex"] },
+    { "level": 3, "q": "Holden Caulfield's beloved younger sister in 'The Catcher in the Rye'.", "a": "Phoebe", "wrong": ["Allie", "Jane", "Sally"] },
+    { "level": 4, "q": "The sin punished in the ninth and deepest circle of Dante's Hell.", "a": "Treachery", "wrong": ["Lust", "Heresy", "Violence"] },
+    { "level": 4, "q": "The Japanese court lady who wrote 'The Tale of Genji'.", "a": "Murasaki Shikibu", "wrong": ["Sei Shonagon", "Ono no Komachi", "Izumi Shikibu"] },
+    { "level": 4, "q": "Gregor Samsa's job before he wakes up as a giant insect in Kafka's novella.", "a": "Traveling salesman", "wrong": ["Bank clerk", "Insurance agent", "Tailor"] },
+    { "level": 5, "q": "Cervantes claims Don Quixote's story was first written by Cide Hamete Benengeli in this language.", "a": "Arabic", "wrong": ["Latin", "Hebrew", "Catalan"] },
+    { "level": 5, "q": "Lermontov's novel whose cynical hero is Grigory Pechorin.", "a": "A Hero of Our Time", "wrong": ["Dead Souls", "Fathers and Sons", "Oblomov"] },
+    { "level": 5, "q": "The single day on which James Joyce's 'Ulysses' takes place.", "a": "June 16, 1904", "wrong": ["June 16, 1922", "June 4, 1904", "April 23, 1904"] }
+  ]
+}

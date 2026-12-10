@@ -1,0 +1,20 @@
+{
+  "name": "Technology",
+  "clues": [
+    { "level": 1, "q": "In a web 'URL', the L stands for this.", "a": "Locator", "wrong": ["Link", "Location", "Language"] },
+    { "level": 1, "q": "In the file format 'PDF', the P stands for this.", "a": "Portable", "wrong": ["Printable", "Public", "Protected"] },
+    { "level": 1, "q": "The year Apple released the very first iPhone.", "a": "2007", "wrong": ["2008", "2006", "2005"] },
+    { "level": 2, "q": "Despite popular belief, this wireless term officially stands for nothing.", "a": "Wi-Fi", "wrong": ["USB", "LED", "GPS"] },
+    { "level": 2, "q": "Bluetooth is named after a 10th-century king of this country.", "a": "Denmark", "wrong": ["Sweden", "Finland", "Iceland"] },
+    { "level": 2, "q": "This programming language is named after a British comedy troupe.", "a": "Python", "wrong": ["Ruby", "Perl", "Java"] },
+    { "level": 3, "q": "The number of bits in an IPv6 address.", "a": "128", "wrong": ["64", "32", "256"] },
+    { "level": 3, "q": "The name of the penguin mascot of Linux.", "a": "Tux", "wrong": ["Pingu", "Linus", "Gnu"] },
+    { "level": 3, "q": "Tim Berners-Lee proposed the World Wide Web while working here.", "a": "CERN", "wrong": ["MIT", "Bell Labs", "Xerox PARC"] },
+    { "level": 4, "q": "James Gosling is best known as the creator of this programming language.", "a": "Java", "wrong": ["C#", "Go", "Python"] },
+    { "level": 4, "q": "This 1973 Xerox PARC computer pioneered the mouse-driven graphical interface.", "a": "Alto", "wrong": ["Star", "Lisa", "Altair"] },
+    { "level": 4, "q": "Ken Thompson and Dennis Ritchie created Unix at this research lab.", "a": "Bell Labs", "wrong": ["Xerox PARC", "IBM Research", "MIT Lincoln Lab"] },
+    { "level": 5, "q": "The first message sent over ARPANET in 1969, cut short by a crash.", "a": "LO", "wrong": ["LOGIN", "HI", "HELLO"] },
+    { "level": 5, "q": "Microsoft's codename for Windows 95 during development.", "a": "Chicago", "wrong": ["Cairo", "Memphis", "Whistler"] },
+    { "level": 5, "q": "Ken Thompson and Rob Pike famously sketched this text encoding on a placemat.", "a": "UTF-8", "wrong": ["UTF-16", "ASCII", "UCS-2"] }
+  ]
+}

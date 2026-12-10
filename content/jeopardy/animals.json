@@ -1,0 +1,20 @@
+{
+  "name": "Animals",
+  "clues": [
+    { "level": 1, "q": "The largest animal known to have ever lived.", "a": "Blue whale", "wrong": ["Argentinosaurus", "Megalodon", "African elephant"] },
+    { "level": 1, "q": "Despite its popular nickname, the koala belongs to this group of mammals.", "a": "Marsupials", "wrong": ["Bears", "Rodents", "Primates"] },
+    { "level": 1, "q": "The only mammals capable of true powered flight.", "a": "Bats", "wrong": ["Flying squirrels", "Sugar gliders", "Colugos"] },
+    { "level": 2, "q": "Number of hearts an octopus has.", "a": "3", "wrong": ["1", "2", "8"] },
+    { "level": 2, "q": "The largest living species of lizard.", "a": "Komodo dragon", "wrong": ["Green iguana", "Gila monster", "Nile monitor"] },
+    { "level": 2, "q": "Collective noun for a group of crows.", "a": "A murder", "wrong": ["A parliament", "An unkindness", "A conspiracy"] },
+    { "level": 3, "q": "Egg-laying mammals, such as the platypus and echidnas.", "a": "Monotremes", "wrong": ["Marsupials", "Placentals", "Edentates"] },
+    { "level": 3, "q": "Mammal with the longest pregnancy, lasting about 22 months.", "a": "Elephant", "wrong": ["Blue whale", "Giraffe", "Rhinoceros"] },
+    { "level": 3, "q": "The largest living species of penguin.", "a": "Emperor penguin", "wrong": ["King penguin", "Gentoo penguin", "Adelie penguin"] },
+    { "level": 4, "q": "The closest living relatives of whales and dolphins.", "a": "Hippopotamuses", "wrong": ["Manatees", "Seals", "Walruses"] },
+    { "level": 4, "q": "Mammal covered in overlapping keratin scales that eats ants and termites.", "a": "Pangolin", "wrong": ["Aardvark", "Echidna", "Hedgehog"] },
+    { "level": 4, "q": "The living bird with the largest wingspan.", "a": "Wandering albatross", "wrong": ["Andean condor", "Marabou stork", "California condor"] },
+    { "level": 5, "q": "North America's fastest land mammal, the last surviving member of its family.", "a": "Pronghorn", "wrong": ["Elk", "Mule deer", "Bighorn sheep"] },
+    { "level": 5, "q": "'Living fossil' fish thought extinct until one was caught off South Africa in 1938.", "a": "Coelacanth", "wrong": ["Lungfish", "Arapaima", "Sturgeon"] },
+    { "level": 5, "q": "The only venomous primates.", "a": "Slow lorises", "wrong": ["Tarsiers", "Aye-ayes", "Galagos"] }
+  ]
+}

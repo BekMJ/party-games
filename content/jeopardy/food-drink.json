@@ -1,0 +1,20 @@
+{
+  "name": "Food & Drink",
+  "clues": [
+    { "level": 1, "q": "Botanically speaking, this one is NOT a true berry.", "a": "Strawberry", "wrong": ["Banana", "Tomato", "Grape"] },
+    { "level": 1, "q": "The Japanese name for the 'fifth taste', the savory one.", "a": "Umami", "wrong": ["Kokumi", "Shiso", "Dashi"] },
+    { "level": 1, "q": "Despite its name, this 'nut' is actually a legume.", "a": "Peanut", "wrong": ["Cashew", "Almond", "Walnut"] },
+    { "level": 2, "q": "Fermented fish give Worcestershire sauce its savory kick; these fish.", "a": "Anchovies", "wrong": ["Sardines", "Mackerel", "Herring"] },
+    { "level": 2, "q": "This nut grows from the bottom of a fruit called an 'apple'.", "a": "Cashew", "wrong": ["Pistachio", "Macadamia", "Almond"] },
+    { "level": 2, "q": "Saffron threads are hand-picked from this part of the crocus flower.", "a": "Stigma", "wrong": ["Stamen", "Petal", "Pollen"] },
+    { "level": 3, "q": "The Granny Smith apple was first grown in this country in the 1860s.", "a": "Australia", "wrong": ["New Zealand", "England", "United States"] },
+    { "level": 3, "q": "Béarnaise sauce is a 'daughter' of this French mother sauce.", "a": "Hollandaise", "wrong": ["Béchamel", "Velouté", "Espagnole"] },
+    { "level": 3, "q": "Roquefort, the famous French blue cheese, is made from this animal's milk.", "a": "Sheep", "wrong": ["Cow", "Goat", "Water buffalo"] },
+    { "level": 4, "q": "The spice mace comes from the same fruit as this spice.", "a": "Nutmeg", "wrong": ["Cloves", "Allspice", "Cardamom"] },
+    { "level": 4, "q": "The herbal liqueur Chartreuse is made by monks of this religious order.", "a": "Carthusians", "wrong": ["Benedictines", "Trappists", "Cistercians"] },
+    { "level": 4, "q": "Aszú dessert wines come from this Hungarian wine region.", "a": "Tokaj", "wrong": ["Eger", "Villány", "Sopron"] },
+    { "level": 5, "q": "The grape behind Italy's Barolo and Barbaresco wines.", "a": "Nebbiolo", "wrong": ["Sangiovese", "Barbera", "Dolcetto"] },
+    { "level": 5, "q": "The koji mold used to make sake, miso, and soy sauce.", "a": "Aspergillus oryzae", "wrong": ["Penicillium roqueforti", "Rhizopus oligosporus", "Botrytis cinerea"] },
+    { "level": 5, "q": "This chef codified the five French 'mother sauces' in the early 1900s.", "a": "Auguste Escoffier", "wrong": ["Marie-Antoine Carême", "Paul Bocuse", "Fernand Point"] }
+  ]
+}

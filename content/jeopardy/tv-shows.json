@@ -1,0 +1,20 @@
+{
+  "name": "TV Shows",
+  "clues": [
+    { "level": 1, "q": "The paper company Michael Scott works for in the US version of The Office.", "a": "Dunder Mifflin", "wrong": ["Wernham Hogg", "Vance Refrigeration", "Sabre"] },
+    { "level": 1, "q": "Kramer's first name on Seinfeld.", "a": "Cosmo", "wrong": ["Kenny", "Jerome", "Stanley"] },
+    { "level": 1, "q": "The war in which M*A*S*H is set.", "a": "Korean War", "wrong": ["Vietnam War", "World War II", "Gulf War"] },
+    { "level": 2, "q": "Walter White's street name in Breaking Bad.", "a": "Heisenberg", "wrong": ["Cap'n Cook", "Blue Sky", "The Chemist"] },
+    { "level": 2, "q": "The family surname of the aristocrats who own Downton Abbey.", "a": "Crawley", "wrong": ["Grantham", "Bates", "Carson"] },
+    { "level": 2, "q": "Tony Soprano's psychiatrist on The Sopranos.", "a": "Dr. Melfi", "wrong": ["Dr. Cusamano", "Dr. Krakower", "Dr. Kennedy"] },
+    { "level": 3, "q": "The last of the six cursed numbers on Lost (4, 8, 15, 16, 23...).", "a": "42", "wrong": ["108", "33", "47"] },
+    { "level": 3, "q": "Real name of the lawyer better known as Saul Goodman.", "a": "Jimmy McGill", "wrong": ["Gene Takavic", "Chuck McGill", "Howard Hamlin"] },
+    { "level": 3, "q": "Title of the Seinfeld episode where the friends bet on who can hold out longest.", "a": "The Contest", "wrong": ["The Bet", "The Pact", "The Wager"] },
+    { "level": 4, "q": "The US network that originally aired Star Trek: The Original Series.", "a": "NBC", "wrong": ["CBS", "ABC", "DuMont"] },
+    { "level": 4, "q": "Total number of episodes of the classic sitcom Fawlty Towers.", "a": "12", "wrong": ["6", "13", "24"] },
+    { "level": 4, "q": "Patrick McGoohan's character in The Prisoner is known only as this number.", "a": "Number Six", "wrong": ["Number Two", "Number One", "Number Seven"] },
+    { "level": 5, "q": "Doctor Who's first episode aired in 1963 the day after this event.", "a": "JFK assassination", "wrong": ["March on Washington", "Beatles on Ed Sullivan", "Cuban Missile Crisis"] },
+    { "level": 5, "q": "The actor who played the First Doctor in Doctor Who.", "a": "William Hartnell", "wrong": ["Patrick Troughton", "Jon Pertwee", "Tom Baker"] },
+    { "level": 5, "q": "Title of the record-setting 1983 series finale of M*A*S*H.", "a": "Goodbye, Farewell and Amen", "wrong": ["Abyssinia, Henry", "Point of View", "The Interview"] }
+  ]
+}

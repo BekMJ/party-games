@@ -3,7 +3,7 @@
 Party games played on a shared TV or laptop screen, with phones as the controllers.
 
 ## Games
-- **Jeopardy**: one player picks a clue on their phone. Everyone races to buzz in, and whoever buzzes first answers from 4 choices. (1+ players)
+- **Jeopardy**: the VIP picks up to 5 of 20 categories, and every game draws fresh clues for them. One player picks a clue on their phone, everyone races to buzz in, and whoever buzzes first answers from 4 choices. (1+ players)
 - **Draw & Guess**: players take turns drawing a word on their phone. The drawing shows live on the TV, and everyone else types guesses. (2+ players)
 - **Imposter**: everyone gets the secret word except the imposter. Players take turns saying one-word clues out loud, then vote. (3+ players)
 - **Word Grid**: find words by chaining touching letters in a 4×4 grid. Only words nobody else found score. (1+ players)
@@ -36,7 +36,7 @@ The icon points at this computer's address (for example `192.168.1.20:3000`). If
 To change the icon, edit `public/icons/icon.svg` and `tools/make-icons.js`, then run `node tools/make-icons.js`.
 
 ## Making it yours
-- **Jeopardy questions:** `content/jeopardy.json`. Each clue has a question `q`, the right answer `a`, and 3 `wrong` answers. Values go 200, 400, 600... by row, or you can set `"value"` yourself.
+- **Jeopardy questions:** `content/jeopardy/`, one file per category. Each clue has a difficulty `level` from 1 ($200) to 5 ($1000), a question `q`, the right answer `a`, and 3 `wrong` answers. Each game draws one clue per level from every chosen category, avoiding clues the room has already seen, so the more clues a level has, the longer it stays fresh. To add a category, copy any file in that folder, give it a new file name, and change `"name"`.
 - **Drawing words:** `content/drawing-words.json`
 - **Imposter words:** `content/imposter-words.json` (each category needs at least 6 words)
 - **Deep Cut prompts:** `content/deepcut.json`. List each prompt's answers from most common to most obscure, because answers later in the list score more. Separate other accepted spellings with `|`.

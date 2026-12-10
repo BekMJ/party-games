@@ -1,0 +1,20 @@
+{
+  "name": "Music",
+  "clues": [
+    { "level": 1, "q": "The Beatle who wrote 'Something', which Frank Sinatra praised highly.", "a": "George Harrison", "wrong": ["John Lennon", "Paul McCartney", "Ringo Starr"] },
+    { "level": 1, "q": "The number of symphonies Beethoven completed.", "a": "9", "wrong": ["10", "7", "5"] },
+    { "level": 1, "q": "The country ABBA came from.", "a": "Sweden", "wrong": ["Norway", "Denmark", "Finland"] },
+    { "level": 2, "q": "The Beatles' drummer who was replaced by Ringo Starr in 1962.", "a": "Pete Best", "wrong": ["Stuart Sutcliffe", "Jimmie Nicol", "Chas Newby"] },
+    { "level": 2, "q": "The year the Woodstock festival took place.", "a": "1969", "wrong": ["1967", "1968", "1970"] },
+    { "level": 2, "q": "Michael Jackson album that includes 'Billie Jean'.", "a": "Thriller", "wrong": ["Bad", "Off the Wall", "Dangerous"] },
+    { "level": 3, "q": "Nirvana's drummer on the album Nevermind.", "a": "Dave Grohl", "wrong": ["Chad Channing", "Krist Novoselic", "Pat Smear"] },
+    { "level": 3, "q": "Puccini opera in which the aria 'Nessun dorma' is sung.", "a": "Turandot", "wrong": ["La Boheme", "Tosca", "Madama Butterfly"] },
+    { "level": 3, "q": "The first music video played on MTV when it launched in 1981.", "a": "Video Killed the Radio Star", "wrong": ["You Better Run", "Money for Nothing", "Thriller"] },
+    { "level": 4, "q": "Freddie Mercury was born on this island.", "a": "Zanzibar", "wrong": ["Bombay", "Madagascar", "Sri Lanka"] },
+    { "level": 4, "q": "Beethoven's only opera.", "a": "Fidelio", "wrong": ["Don Giovanni", "The Magic Flute", "Der Freischutz"] },
+    { "level": 4, "q": "The band that released the album Unknown Pleasures in 1979.", "a": "Joy Division", "wrong": ["New Order", "The Cure", "Bauhaus"] },
+    { "level": 5, "q": "The Beach Boys' famously abandoned 1967 album, finally released in 2011.", "a": "Smile", "wrong": ["Surf's Up", "Holland", "Friends"] },
+    { "level": 5, "q": "German city where Kraftwerk formed and built their Kling Klang studio.", "a": "Dusseldorf", "wrong": ["Berlin", "Cologne", "Munich"] },
+    { "level": 5, "q": "J.S. Bach spent his last 27 years as cantor of St. Thomas Church in this city.", "a": "Leipzig", "wrong": ["Weimar", "Eisenach", "Dresden"] }
+  ]
+}

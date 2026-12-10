@@ -1,0 +1,20 @@
+{
+  "name": "History",
+  "clues": [
+    { "level": 1, "q": "The actual length of the Hundred Years' War between England and France.", "a": "116 years", "wrong": ["100 years", "99 years", "87 years"] },
+    { "level": 1, "q": "Napoleon Bonaparte was born on this Mediterranean island.", "a": "Corsica", "wrong": ["Elba", "Sardinia", "Sicily"] },
+    { "level": 1, "q": "The year the Berlin Wall fell.", "a": "1989", "wrong": ["1991", "1990", "1987"] },
+    { "level": 2, "q": "In 1893 it became the first self-governing country to let women vote in national elections.", "a": "New Zealand", "wrong": ["Finland", "Australia", "United Kingdom"] },
+    { "level": 2, "q": "The last emperor of China.", "a": "Puyi", "wrong": ["Guangxu", "Kangxi", "Cixi"] },
+    { "level": 2, "q": "The traditional date for the fall of the Western Roman Empire.", "a": "476 AD", "wrong": ["410 AD", "1453 AD", "330 AD"] },
+    { "level": 3, "q": "In 1896 Britain fought history's shortest recorded war against this sultanate.", "a": "Zanzibar", "wrong": ["Oman", "Brunei", "Johor"] },
+    { "level": 3, "q": "This Mongol ruler founded China's Yuan dynasty.", "a": "Kublai Khan", "wrong": ["Genghis Khan", "Ogedei Khan", "Mongke Khan"] },
+    { "level": 3, "q": "The Ottoman sultan who conquered Constantinople in 1453.", "a": "Mehmed II", "wrong": ["Suleiman I", "Selim I", "Murad II"] },
+    { "level": 4, "q": "The Defenestration of Prague in 1618 sparked this war.", "a": "Thirty Years' War", "wrong": ["Seven Years' War", "Hussite Wars", "Eighty Years' War"] },
+    { "level": 4, "q": "The 216 BC battle where Hannibal annihilated a much larger Roman army.", "a": "Cannae", "wrong": ["Zama", "Lake Trasimene", "Trebia"] },
+    { "level": 4, "q": "The 1494 treaty that divided newly found lands between Spain and Portugal.", "a": "Treaty of Tordesillas", "wrong": ["Treaty of Zaragoza", "Treaty of Utrecht", "Peace of Westphalia"] },
+    { "level": 5, "q": "The 1071 battle where the Seljuks crushed the Byzantines and captured Emperor Romanos IV.", "a": "Manzikert", "wrong": ["Myriokephalon", "Dorylaeum", "Yarmouk"] },
+    { "level": 5, "q": "Leader of the Haitian Revolution who died in a French prison in 1803.", "a": "Toussaint Louverture", "wrong": ["Jean-Jacques Dessalines", "Henri Christophe", "Alexandre Petion"] },
+    { "level": 5, "q": "The 1856 treaty that ended the Crimean War.", "a": "Treaty of Paris", "wrong": ["Treaty of Berlin", "Treaty of San Stefano", "Treaty of Vienna"] }
+  ]
+}

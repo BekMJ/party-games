@@ -83,7 +83,9 @@ const Sound = (() => {
 
     switch (g.type) {
       case 'jeopardy':
-        if (entered('clue')) play(pg.phase === 'answer' ? 'wrong' : 'clue');
+        if (g.phase === 'setup') { if (g.selectedCount !== pg.selectedCount) play('blip'); }
+        else if (entered('board') && pg.phase === 'setup') play('reveal');
+        else if (entered('clue')) play(pg.phase === 'answer' ? 'wrong' : 'clue');
         else if (entered('answer')) play('buzz');
         else if (entered('reveal')) play(g.result && g.result.winner ? 'correct' : 'wrong');
         break;

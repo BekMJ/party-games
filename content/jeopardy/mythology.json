@@ -1,0 +1,20 @@
+{
+  "name": "Mythology",
+  "clues": [
+    { "level": 1, "q": "The Roman goddess of love and beauty.", "a": "Venus", "wrong": ["Aphrodite", "Juno", "Minerva"] },
+    { "level": 1, "q": "The Olympian god of the sea in Greek mythology.", "a": "Poseidon", "wrong": ["Neptune", "Triton", "Hermes"] },
+    { "level": 1, "q": "The jackal-headed Egyptian god of embalming and the dead.", "a": "Anubis", "wrong": ["Horus", "Ra", "Thoth"] },
+    { "level": 2, "q": "In the original Greek myth, Pandora's evils were kept in this kind of container.", "a": "A jar", "wrong": ["A box", "A chest", "A casket"] },
+    { "level": 2, "q": "The Greek hero who beheaded the Gorgon Medusa.", "a": "Perseus", "wrong": ["Heracles", "Theseus", "Jason"] },
+    { "level": 2, "q": "The giant ash tree that connects the nine worlds in Norse myth.", "a": "Yggdrasil", "wrong": ["Bifrost", "Asgard", "Valhalla"] },
+    { "level": 3, "q": "Odin's eight-legged horse.", "a": "Sleipnir", "wrong": ["Gullfaxi", "Skinfaxi", "Grani"] },
+    { "level": 3, "q": "The river of forgetfulness in the Greek underworld.", "a": "Lethe", "wrong": ["Styx", "Acheron", "Phlegethon"] },
+    { "level": 3, "q": "The Norse god killed by a dart of mistletoe.", "a": "Baldr", "wrong": ["Freyr", "Heimdall", "Tyr"] },
+    { "level": 4, "q": "The Hindu god who rides the eagle-like Garuda.", "a": "Vishnu", "wrong": ["Shiva", "Brahma", "Indra"] },
+    { "level": 4, "q": "Irish hero who got his name after killing the hound of the smith Culann.", "a": "Cu Chulainn", "wrong": ["Fionn mac Cumhaill", "Lugh", "Conchobar"] },
+    { "level": 4, "q": "The Shinto sun goddess from whom Japan's imperial family claims descent.", "a": "Amaterasu", "wrong": ["Izanami", "Inari", "Benzaiten"] },
+    { "level": 5, "q": "In the Babylonian Enuma Elish, the god who slays Tiamat and becomes king of the gods.", "a": "Marduk", "wrong": ["Enlil", "Ea", "Anu"] },
+    { "level": 5, "q": "The Norse ship made from the fingernails of the dead, which sails at Ragnarok.", "a": "Naglfar", "wrong": ["Skidbladnir", "Hringhorni", "Ellida"] },
+    { "level": 5, "q": "The Titan who was the father of Prometheus and Atlas.", "a": "Iapetus", "wrong": ["Cronus", "Hyperion", "Coeus"] }
+  ]
+}

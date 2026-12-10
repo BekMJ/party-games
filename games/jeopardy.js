@@ -1,19 +1,69 @@
-// Jeopardy: the picker chooses a clue on their phone, everyone races to BUZZ,
-// the buzzer picks the answer from 4 choices. Right = +value, wrong = -value.
-// Questions live in content/jeopardy.json.
+// Jeopardy: first the VIP (or the TV) picks up to 5 categories. Then the picker
+// chooses a clue on their phone, everyone races to BUZZ, and the buzzer picks the
+// answer from 4 choices. Right = +value, wrong = -value.
+//
+// Questions live in content/jeopardy/, one file per category. Each clue has a
+// difficulty "level" from 1 ($200) to 5 ($1000). Every game draws one random clue
+// per level from each chosen category, preferring clues this room hasn't seen yet.
+const fs = require('fs');
+const path = require('path');
 const { BaseGame, shuffle, pick } = require('./base');
-const data = require('../content/jeopardy.json');
+
+const MAX_CATEGORIES = 5;
+const LEVELS = [1, 2, 3, 4, 5];
+const CONTENT_DIR = path.join(__dirname, '..', 'content', 'jeopardy');
+
+// Load every category file once at startup: id (file name) -> {id, name, clues}
+const CATEGORIES = fs.readdirSync(CONTENT_DIR)
+  .filter(f => f.endsWith('.json'))
+  .map(f => {
+    const data = JSON.parse(fs.readFileSync(path.join(CONTENT_DIR, f), 'utf8'));
+    return { id: f.replace(/\.json$/, ''), name: data.name, clues: data.clues || [] };
+  })
+  .filter(c => c.clues.length)
+  .sort((a, b) => a.name.localeCompare(b.name));
 
 class Jeopardy extends BaseGame {
   static title = 'Jeopardy';
   static icon = '❓';
-  static description = 'Pick a clue, buzz in first, answer on your phone.';
+  static description = 'Pick your categories, buzz in first, answer on your phone.';
   static minPlayers = 1;
 
   start() {
-    this.board = data.categories.map(c => ({
-      name: c.name,
-      clues: c.clues.map((cl, i) => ({ ...cl, value: cl.value || (i + 1) * 200, used: false })),
+    this.selected = []; // category ids, in the order they were picked
+    this.phase = 'setup';
+    this.setTimer(60, () => this.buildBoard()); // VIP wandered off: fill up and go
+  }
+
+  // ---- category setup ----
+  toggleCategory(id) {
+    if (this.selected.includes(id)) this.selected = this.selected.filter(x => x !== id);
+    else if (this.selected.length < MAX_CATEGORIES && CATEGORIES.some(c => c.id === id)) this.selected.push(id);
+  }
+
+  randomCategories() {
+    this.selected = shuffle(CATEGORIES.map(c => c.id)).slice(0, MAX_CATEGORIES);
+  }
+
+  buildBoard() {
+    // Nothing picked: random. Fewer than 5 picked is fine (a narrower board).
+    if (!this.selected.length) this.randomCategories();
+    // Clues this room has already played, so back-to-back games feel fresh.
+    const seen = this.room.jeopardySeen || (this.room.jeopardySeen = new Set());
+    this.board = this.selected.map(id => CATEGORIES.find(c => c.id === id)).map(cat => ({
+      name: cat.name,
+      clues: LEVELS.map(level => {
+        const pool = cat.clues.filter(cl => cl.level === level);
+        if (!pool.length) return null;
+        let fresh = pool.filter(cl => !seen.has(cl.q));
+        if (!fresh.length) { // seen them all: start this slot over
+          pool.forEach(cl => seen.delete(cl.q));
+          fresh = pool;
+        }
+        const cl = pick(fresh);
+        seen.add(cl.q);
+        return { ...cl, value: cl.value || level * 200, used: false };
+      }).filter(Boolean),
     }));
     this.picker = pick(this.connectedIds);
     this.toBoard();
@@ -69,8 +119,25 @@ class Jeopardy extends BaseGame {
     this.setTimer(5, () => this.toBoard());
   }
 
+  // Category picking, shared by the VIP's phone and the TV. Returns true if handled.
+  setupAction(type, value) {
+    if (this.phase !== 'setup') return false;
+    if (type === 'toggleCat') this.toggleCategory(String(value));
+    else if (type === 'randomCats') this.randomCategories();
+    else if (type === 'startBoard') this.buildBoard();
+    else return false;
+    return true;
+  }
+
+  onHostAction({ type, value }) {
+    this.setupAction(type, value); // server.js broadcasts after host actions
+  }
+
   onAction(id, { type, value }) {
-    if (type === 'pick' && this.phase === 'board' && id === this.picker) {
+    const isVip = this.room.vip && this.room.vip.id === id;
+    if (isVip && this.setupAction(type, value)) {
+      // handled
+    } else if (type === 'pick' && this.phase === 'board' && id === this.picker) {
       const [ci, ri] = String(value).split('-').map(Number);
       this.choose(ci, ri);
     } else if (type === 'buzz' && this.phase === 'clue' && !this.locked.has(id)) {
@@ -91,7 +158,13 @@ class Jeopardy extends BaseGame {
   }
 
   publicBoard() {
+    if (!this.board) return [];
     return this.board.map(c => ({ name: c.name, clues: c.clues.map(cl => ({ value: cl.value, used: cl.used })) }));
+  }
+
+  // Every category with whether it's picked, for the setup screens.
+  categoryList() {
+    return CATEGORIES.map(c => ({ id: c.id, name: c.name, on: this.selected.includes(c.id) }));
   }
 
   hostView() {
@@ -100,7 +173,11 @@ class Jeopardy extends BaseGame {
       type: 'jeopardy',
       phase: this.phase,
       timeLeft: this.timeLeft(),
-      picker: this.name(this.picker),
+      picker: this.picker ? this.name(this.picker) : null,
+      vip: this.room.vip ? this.room.vip.name : null,
+      categories: this.phase === 'setup' ? this.categoryList() : null,
+      selectedCount: this.selected.length,
+      maxCategories: MAX_CATEGORIES,
       board: this.publicBoard(),
       clue: c && {
         category: c.category,
@@ -119,6 +196,25 @@ class Jeopardy extends BaseGame {
     switch (this.phase) {
       case 'over':
         return this.overPlayerView(id);
+      case 'setup': {
+        const isVip = this.room.vip && this.room.vip.id === id;
+        if (!isVip) {
+          return { screen: 'msg', title: 'Picking categories', text: `${this.room.vip ? this.room.vip.name : 'The VIP'} is choosing the categories...` };
+        }
+        const n = this.selected.length;
+        const full = n >= MAX_CATEGORIES;
+        return {
+          screen: 'multi',
+          title: `Pick up to ${MAX_CATEGORIES} categories`,
+          text: n ? `${n} of ${MAX_CATEGORIES} picked` : 'Pick none and tap Start for a random mix.',
+          action: 'toggleCat',
+          options: this.categoryList().map(c => ({ label: c.name, value: c.id, on: c.on, disabled: full && !c.on })),
+          buttons: [
+            { label: '🎲 Random', action: 'randomCats' },
+            { label: 'Start ▶', action: 'startBoard', primary: true }, // nothing picked = random
+          ],
+        };
+      }
       case 'board':
         if (id === this.picker) return { screen: 'board', title: 'Your pick!', action: 'pick', board: this.publicBoard() };
         return { screen: 'msg', title: 'Look at the TV', text: `${this.name(this.picker)} is picking a clue...` };

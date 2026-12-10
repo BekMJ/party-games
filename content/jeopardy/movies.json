@@ -1,0 +1,20 @@
+{
+  "name": "Movies",
+  "clues": [
+    { "level": 1, "q": "Pixar's first feature-length film.", "a": "Toy Story", "wrong": ["A Bug's Life", "Monsters, Inc.", "Finding Nemo"] },
+    { "level": 1, "q": "In the 1931 film Frankenstein, the name Frankenstein belongs to this character.", "a": "The doctor", "wrong": ["The monster", "The hunchback", "The village"] },
+    { "level": 1, "q": "The word Darth Vader actually says just before 'I am your father' in The Empire Strikes Back.", "a": "No", "wrong": ["Luke", "Yes", "Son"] },
+    { "level": 2, "q": "The first film to win the Academy Award for Best Picture.", "a": "Wings", "wrong": ["Sunrise", "The Jazz Singer", "Metropolis"] },
+    { "level": 2, "q": "This film beat Pulp Fiction and The Shawshank Redemption for Best Picture.", "a": "Forrest Gump", "wrong": ["Quiz Show", "Four Weddings", "The Lion King"] },
+    { "level": 2, "q": "He composed the scores for Jaws, Star Wars and Schindler's List.", "a": "John Williams", "wrong": ["Hans Zimmer", "Jerry Goldsmith", "Danny Elfman"] },
+    { "level": 3, "q": "The most recent film to win all 'Big Five' Oscars: Picture, Director, Actor, Actress, Screenplay.", "a": "The Silence of the Lambs", "wrong": ["Cuckoo's Nest", "Titanic", "Schindler's List"] },
+    { "level": 3, "q": "Billy Wilder film that was the last black-and-white Best Picture winner before Schindler's List.", "a": "The Apartment", "wrong": ["Some Like It Hot", "Sunset Boulevard", "The Lost Weekend"] },
+    { "level": 3, "q": "He played the liquid-metal T-1000 in Terminator 2: Judgment Day.", "a": "Robert Patrick", "wrong": ["Michael Biehn", "Lance Henriksen", "Billy Zane"] },
+    { "level": 4, "q": "Stanley Kubrick's final film, released months after his death in 1999.", "a": "Eyes Wide Shut", "wrong": ["A.I.", "Full Metal Jacket", "Barry Lyndon"] },
+    { "level": 4, "q": "The name of the commercial towing ship in the original Alien (1979).", "a": "Nostromo", "wrong": ["Sulaco", "Narcissus", "Prometheus"] },
+    { "level": 4, "q": "Akira Kurosawa film whose two bickering peasants inspired R2-D2 and C-3PO.", "a": "The Hidden Fortress", "wrong": ["Yojimbo", "Rashomon", "Ran"] },
+    { "level": 5, "q": "Cinematographer famed for the deep-focus photography of Citizen Kane.", "a": "Gregg Toland", "wrong": ["James Wong Howe", "Robert Burks", "Conrad Hall"] },
+    { "level": 5, "q": "The first feature film shot entirely in three-strip Technicolor (1935).", "a": "Becky Sharp", "wrong": ["The Wizard of Oz", "Gone with the Wind", "Robin Hood (1938)"] },
+    { "level": 5, "q": "Fritz Lang's 1931 thriller starring Peter Lorre as a child murderer hunted by criminals.", "a": "M", "wrong": ["Metropolis", "Dr. Mabuse", "Nosferatu"] }
+  ]
+}

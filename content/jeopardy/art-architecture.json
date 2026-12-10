@@ -1,0 +1,20 @@
+{
+  "name": "Art & Architecture",
+  "clues": [
+    { "level": 1, "q": "The artist who painted the ceiling of the Sistine Chapel.", "a": "Michelangelo", "wrong": ["Leonardo da Vinci", "Raphael", "Botticelli"] },
+    { "level": 1, "q": "The painter of 'The Scream'.", "a": "Edvard Munch", "wrong": ["Vincent van Gogh", "Gustav Klimt", "Egon Schiele"] },
+    { "level": 1, "q": "The Indian city where the Taj Mahal stands.", "a": "Agra", "wrong": ["New Delhi", "Jaipur", "Mumbai"] },
+    { "level": 2, "q": "The Dutch painter of 'Girl with a Pearl Earring'.", "a": "Johannes Vermeer", "wrong": ["Rembrandt", "Frans Hals", "Jan van Eyck"] },
+    { "level": 2, "q": "The museum that owns Van Gogh's 'The Starry Night'.", "a": "MoMA, New York", "wrong": ["Musee d'Orsay", "Van Gogh Museum", "The Met"] },
+    { "level": 2, "q": "The city where Leonardo's 'The Last Supper' mural is found.", "a": "Milan", "wrong": ["Florence", "Rome", "Venice"] },
+    { "level": 3, "q": "The architect of the Guggenheim Museum Bilbao.", "a": "Frank Gehry", "wrong": ["Zaha Hadid", "Frank Lloyd Wright", "Renzo Piano"] },
+    { "level": 3, "q": "The Byzantine emperor who built the domed Hagia Sophia that stands today.", "a": "Justinian I", "wrong": ["Constantine I", "Theodosius II", "Basil II"] },
+    { "level": 3, "q": "The architect of the glass pyramid at the Louvre.", "a": "I. M. Pei", "wrong": ["Norman Foster", "Jean Nouvel", "Renzo Piano"] },
+    { "level": 4, "q": "The sculptor of the 'Gates of Paradise' doors on Florence's Baptistery.", "a": "Lorenzo Ghiberti", "wrong": ["Filippo Brunelleschi", "Donatello", "Benvenuto Cellini"] },
+    { "level": 4, "q": "The painter of the 1434 'Arnolfini Portrait'.", "a": "Jan van Eyck", "wrong": ["Rogier van der Weyden", "Hans Memling", "Robert Campin"] },
+    { "level": 4, "q": "The architect who founded the Bauhaus school in 1919.", "a": "Walter Gropius", "wrong": ["Mies van der Rohe", "Le Corbusier", "Marcel Breuer"] },
+    { "level": 5, "q": "The German painter of the Isenheim Altarpiece.", "a": "Matthias Grunewald", "wrong": ["Albrecht Durer", "Hans Holbein", "Lucas Cranach"] },
+    { "level": 5, "q": "Hokusai's 'The Great Wave off Kanagawa' belongs to this print series.", "a": "36 Views of Mount Fuji", "wrong": ["53 Stations of Tokaido", "100 Views of Edo", "100 Views of Mount Fuji"] },
+    { "level": 5, "q": "The Greek sculptor of the statue of Zeus at Olympia, a Wonder of the World.", "a": "Phidias", "wrong": ["Praxiteles", "Polykleitos", "Myron"] }
+  ]
+}

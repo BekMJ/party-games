@@ -220,6 +220,23 @@ const HOST_SCREENS = {
   },
 
   jeopardy(main, g) {
+    if (g.phase === 'setup') {
+      const full = g.selectedCount >= g.maxCategories;
+      main.innerHTML = `<div class="center">
+        <h1>Pick up to ${g.maxCategories} categories</h1>
+        <p class="status">${g.vip ? `${esc(g.vip)} (VIP) is choosing on their phone, or click here.` : 'Click to choose.'}
+          <span class="timer"></span></p>
+        <div class="catgrid">${g.categories.map(c => `<button class="catchip ${c.on ? 'on' : ''}" data-id="${esc(c.id)}"
+          ${full && !c.on ? 'disabled' : ''}>${c.on ? '✓ ' : ''}${esc(c.name)}</button>`).join('')}</div>
+        <p>${g.selectedCount} of ${g.maxCategories} picked</p>
+        <button class="size" id="randomCats">🎲 Random</button>
+        <button class="big" id="startBoard">${g.selectedCount ? 'Start game' : 'Start with random categories'}</button>
+      </div>`;
+      main.querySelectorAll('.catchip').forEach(b => { b.onclick = () => hostSend('toggleCat', b.dataset.id); });
+      document.getElementById('randomCats').onclick = () => hostSend('randomCats');
+      document.getElementById('startBoard').onclick = () => hostSend('startBoard');
+      return;
+    }
     if (g.phase === 'board') {
       const rows = Math.max(...g.board.map(c => c.clues.length));
       let cells = g.board.map(c => `<div class="jhead">${esc(c.name)}</div>`).join('');

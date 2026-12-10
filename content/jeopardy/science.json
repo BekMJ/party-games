@@ -1,0 +1,20 @@
+{
+  "name": "Science",
+  "clues": [
+    { "level": 1, "q": "The only metal that is liquid at normal room temperature.", "a": "Mercury", "wrong": ["Gallium", "Cesium", "Bromine"] },
+    { "level": 1, "q": "The most abundant gas in Earth's atmosphere.", "a": "Nitrogen", "wrong": ["Oxygen", "Argon", "Carbon dioxide"] },
+    { "level": 1, "q": "The element whose chemical symbol is Na.", "a": "Sodium", "wrong": ["Nitrogen", "Neon", "Nickel"] },
+    { "level": 2, "q": "The chemical symbol for tungsten.", "a": "W", "wrong": ["Tu", "Tn", "Ts"] },
+    { "level": 2, "q": "The most abundant element in Earth's crust by mass.", "a": "Oxygen", "wrong": ["Silicon", "Iron", "Aluminum"] },
+    { "level": 2, "q": "The 1-to-10 scale of mineral scratch hardness, with talc at 1 and diamond at 10.", "a": "Mohs", "wrong": ["Richter", "Beaufort", "Rockwell"] },
+    { "level": 3, "q": "The SI unit of capacitance.", "a": "Farad", "wrong": ["Henry", "Weber", "Siemens"] },
+    { "level": 3, "q": "The most electronegative element on the Pauling scale.", "a": "Fluorine", "wrong": ["Oxygen", "Chlorine", "Nitrogen"] },
+    { "level": 3, "q": "Scientist who coined the term 'cell' after viewing cork under a microscope in 1665.", "a": "Robert Hooke", "wrong": ["Van Leeuwenhoek", "Theodor Schwann", "Louis Pasteur"] },
+    { "level": 4, "q": "Element named from the Greek word for 'violet', after the color of its vapor.", "a": "Iodine", "wrong": ["Indium", "Iridium", "Bromine"] },
+    { "level": 4, "q": "The SI unit of radioactivity, equal to one decay per second.", "a": "Becquerel", "wrong": ["Curie", "Gray", "Sievert"] },
+    { "level": 4, "q": "Nickname of the boundary between Earth's crust and mantle, named for a Croatian seismologist.", "a": "Moho", "wrong": ["Gutenberg", "Lehmann", "Conrad"] },
+    { "level": 5, "q": "First element produced artificially (1937); its name comes from the Greek for 'artificial'.", "a": "Technetium", "wrong": ["Promethium", "Neptunium", "Astatine"] },
+    { "level": 5, "q": "Particle Wolfgang Pauli proposed in 1930 to explain the missing energy in beta decay.", "a": "Neutrino", "wrong": ["Positron", "Neutron", "Muon"] },
+    { "level": 5, "q": "Chemist who said benzene's ring structure came to him in a dream of a snake biting its tail.", "a": "August Kekulé", "wrong": ["Dmitri Mendeleev", "John Dalton", "Gilbert Lewis"] }
+  ]
+}

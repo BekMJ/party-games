@@ -1,0 +1,20 @@
+{
+  "name": "Inventions",
+  "clues": [
+    { "level": 1, "q": "The microwave oven was born when a radar engineer found this melted in his pocket.", "a": "A candy bar", "wrong": ["Popcorn", "A crayon", "Butter"] },
+    { "level": 1, "q": "Paper (not papyrus) was invented in this country.", "a": "China", "wrong": ["Egypt", "Japan", "India"] },
+    { "level": 1, "q": "Velcro was inspired by these clinging to a dog's fur.", "a": "Burdock burrs", "wrong": ["Ticks", "Pine needles", "Thistle down"] },
+    { "level": 2, "q": "The year of the Wright brothers' first powered flight at Kitty Hawk.", "a": "1903", "wrong": ["1899", "1908", "1911"] },
+    { "level": 2, "q": "Levi Strauss and Jacob Davis patented this feature of work pants in 1873.", "a": "Copper rivets", "wrong": ["Zippers", "Belt loops", "Back pockets"] },
+    { "level": 2, "q": "This Swedish chemist invented dynamite in the 1860s.", "a": "Alfred Nobel", "wrong": ["Anders Celsius", "Carl Linnaeus", "Ernest Solvay"] },
+    { "level": 3, "q": "He made the first reliable mercury thermometer in 1714, and a temperature scale.", "a": "Fahrenheit", "wrong": ["Celsius", "Kelvin", "Réaumur"] },
+    { "level": 3, "q": "Mary Anderson patented this car accessory in 1903.", "a": "Windshield wiper", "wrong": ["Turn signal", "Rearview mirror", "Seat belt"] },
+    { "level": 3, "q": "This ancient Greek geared 'computer' was found in a shipwreck in 1901.", "a": "Antikythera mechanism", "wrong": ["Phaistos disc", "Baghdad battery", "Delphi astrolabe"] },
+    { "level": 4, "q": "This French physician invented the stethoscope in 1816.", "a": "René Laennec", "wrong": ["Louis Pasteur", "Claude Bernard", "Joseph Lister"] },
+    { "level": 4, "q": "This RAF officer patented a turbojet engine design in 1930.", "a": "Frank Whittle", "wrong": ["Hans von Ohain", "Barnes Wallis", "Geoffrey de Havilland"] },
+    { "level": 4, "q": "He demonstrated the safety brake that made passenger elevators trusted, 1854.", "a": "Elisha Otis", "wrong": ["George Westinghouse", "Frank Sprague", "Werner von Siemens"] },
+    { "level": 5, "q": "Around 1040, this Chinese artisan invented movable type made of clay.", "a": "Bi Sheng", "wrong": ["Cai Lun", "Zhang Heng", "Shen Kuo"] },
+    { "level": 5, "q": "His 1712 atmospheric engine was the first practical piston steam engine.", "a": "Thomas Newcomen", "wrong": ["James Watt", "Richard Trevithick", "Matthew Boulton"] },
+    { "level": 5, "q": "This English weaver invented the spinning jenny in the 1760s.", "a": "James Hargreaves", "wrong": ["Richard Arkwright", "Samuel Crompton", "Edmund Cartwright"] }
+  ]
+}
