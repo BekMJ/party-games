@@ -22,6 +22,8 @@ Party games played on a shared TV or laptop screen, with phones as the controlle
 
 The first player to join is the **VIP** and picks games from their phone. You can also click a game on the TV screen.
 
+The TV plays sound effects (buzz-ins, right and wrong answers, a countdown in the last 5 seconds). Browsers block sound until the page is clicked, so click **Click to turn on sound** in the bottom-left corner of the TV screen once. Click it again to mute.
+
 If phones can't connect, Windows Firewall is probably blocking it. When Windows asks, allow Node.js on **Private networks**.
 
 ## Put it on your home screen

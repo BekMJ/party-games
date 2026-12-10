@@ -343,3 +343,13 @@ body.host { font-size: clamp(16px, 1.55vw, 30px); min-height: 100vh; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Sound on/off toggle (TV screen only, see sound.js) */
+.soundbtn {
+  position: fixed; left: 16px; bottom: 16px; z-index: 50; /* left: the QR code sits bottom-right */
+  font: inherit; font-size: .7em; color: var(--muted);
+  background: var(--glass); border: 1px solid var(--line); border-radius: 999px;
+  padding: .4em 1em; cursor: pointer; backdrop-filter: blur(6px);
+}
+.soundbtn:hover { color: var(--text); background: var(--glass-2); }
+.soundbtn.needs-click { color: var(--bg); background: var(--accent); border-color: var(--accent); font-weight: 700; }

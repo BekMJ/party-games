@@ -41,6 +41,7 @@ const knownPlayers = new Set();
 
 function render(s) {
   setTimer(s.game ? s.game.timeLeft : 0);
+  Sound.onState(s); // sound.js: plays effects for whatever just changed
   const g = s.game;
   const key = g ? [s.gameId, g.phase, g.round, g.num, g.turn, g.clue && g.clue.q].join('|') : 'lobby';
   if (!g) {
