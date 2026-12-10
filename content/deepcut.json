@@ -1,0 +1,49 @@
+{
+  "_help": "Each prompt lists valid answers from MOST common to MOST obscure. Later in the list = more points. Use | for other accepted spellings, e.g. \"Ivory Coast|Cote d'Ivoire\".",
+  "prompts": [
+    {
+      "prompt": "Name a country in Africa",
+      "answers": ["Egypt", "South Africa", "Nigeria", "Kenya", "Morocco", "Ethiopia", "Ghana", "Madagascar", "Algeria", "Tanzania", "Uganda", "Somalia", "Sudan", "Zimbabwe", "Senegal", "Libya", "Tunisia", "Cameroon", "Rwanda", "Angola", "Congo|Republic of the Congo", "Democratic Republic of the Congo|DRC|DR Congo", "Mali", "Zambia", "Namibia", "Botswana", "Mozambique", "Ivory Coast|Cote d'Ivoire", "Niger", "Chad", "Malawi", "South Sudan", "Liberia", "Sierra Leone", "Guinea", "Burkina Faso", "Benin", "Togo", "Gabon", "Eritrea", "Mauritius", "Seychelles", "Mauritania", "Lesotho", "Eswatini|Swaziland", "Burundi", "Djibouti", "Gambia|The Gambia", "Central African Republic|CAR", "Cape Verde|Cabo Verde", "Guinea-Bissau", "Equatorial Guinea", "Comoros", "Sao Tome and Principe"]
+    },
+    {
+      "prompt": "Name a planet or dwarf planet",
+      "answers": ["Earth", "Mars", "Jupiter", "Saturn", "Venus", "Pluto", "Mercury", "Neptune", "Uranus", "Ceres", "Eris", "Haumea", "Makemake"]
+    },
+    {
+      "prompt": "Name a breed of dog",
+      "answers": ["Labrador|Labrador Retriever|Lab", "Golden Retriever", "German Shepherd", "Poodle", "Bulldog", "Chihuahua", "Husky|Siberian Husky", "Beagle", "Pug", "Dachshund", "Rottweiler", "Pit Bull|Pitbull", "Corgi", "Boxer", "Shih Tzu", "Pomeranian", "Great Dane", "Border Collie", "Doberman", "Yorkshire Terrier|Yorkie", "Dalmatian", "Greyhound", "Maltese", "Shiba Inu", "Saint Bernard|St Bernard", "Bernese Mountain Dog", "Cocker Spaniel", "Akita", "Samoyed", "Basset Hound", "Bloodhound", "Mastiff", "Schnauzer", "Whippet", "Newfoundland", "Bichon Frise", "Weimaraner", "Chow Chow", "Shar Pei", "Papillon", "Vizsla", "Afghan Hound", "Basenji", "Borzoi", "Saluki", "Komondor", "Puli", "Xoloitzcuintli", "Otterhound"]
+    },
+    {
+      "prompt": "Name an element on the periodic table",
+      "answers": ["Oxygen", "Hydrogen", "Carbon", "Gold", "Iron", "Helium", "Nitrogen", "Silver", "Sodium", "Calcium", "Copper", "Lithium", "Uranium", "Neon", "Aluminum|Aluminium", "Zinc", "Lead", "Chlorine", "Potassium", "Platinum", "Magnesium", "Mercury", "Sulfur|Sulphur", "Titanium", "Silicon", "Phosphorus", "Nickel", "Tin", "Plutonium", "Iodine", "Argon", "Fluorine", "Cobalt", "Tungsten", "Radium", "Krypton", "Xenon", "Boron", "Chromium", "Manganese", "Radon", "Beryllium", "Arsenic", "Cesium|Caesium", "Bismuth", "Gallium", "Germanium", "Selenium", "Bromine", "Strontium", "Palladium", "Cadmium", "Antimony", "Barium", "Vanadium", "Scandium", "Zirconium", "Osmium", "Iridium", "Thorium", "Francium", "Polonium", "Molybdenum", "Niobium", "Ruthenium", "Rhodium", "Tellurium", "Indium", "Thallium", "Hafnium", "Tantalum", "Rhenium", "Astatine", "Actinium", "Protactinium", "Neptunium", "Americium", "Curium", "Berkelium", "Californium", "Einsteinium", "Fermium", "Mendelevium", "Nobelium", "Lawrencium", "Rutherfordium", "Dubnium", "Seaborgium", "Bohrium", "Hassium", "Meitnerium", "Darmstadtium", "Roentgenium", "Copernicium", "Nihonium", "Flerovium", "Moscovium", "Livermorium", "Tennessine", "Oganesson", "Lanthanum", "Cerium", "Praseodymium", "Neodymium", "Promethium", "Samarium", "Europium", "Gadolinium", "Terbium", "Dysprosium", "Holmium", "Erbium", "Thulium", "Ytterbium", "Lutetium", "Yttrium", "Rubidium", "Technetium"]
+    },
+    {
+      "prompt": "Name a US state",
+      "answers": ["California", "Texas", "Florida", "New York", "Hawaii", "Alaska", "Washington", "Nevada", "Arizona", "Colorado", "Illinois", "Georgia", "Ohio", "Michigan", "Oklahoma", "Massachusetts", "Pennsylvania", "New Jersey", "Louisiana", "Tennessee", "Oregon", "Utah", "Virginia", "North Carolina", "South Carolina", "Kentucky", "Alabama", "Mississippi", "Minnesota", "Wisconsin", "Indiana", "Missouri", "Kansas", "Iowa", "Arkansas", "Maine", "Vermont", "Connecticut", "Maryland", "New Mexico", "Idaho", "Montana", "Nebraska", "Wyoming", "West Virginia", "New Hampshire", "Rhode Island", "Delaware", "North Dakota", "South Dakota"]
+    },
+    {
+      "prompt": "Name a fruit",
+      "answers": ["Apple", "Banana", "Orange", "Strawberry", "Grape", "Mango", "Pineapple", "Watermelon", "Cherry", "Peach", "Pear", "Blueberry", "Kiwi", "Lemon", "Raspberry", "Lime", "Plum", "Coconut", "Papaya", "Apricot", "Pomegranate", "Grapefruit", "Cantaloupe", "Blackberry", "Avocado", "Fig", "Tomato", "Nectarine", "Cranberry", "Passion Fruit", "Guava", "Dragon Fruit|Pitaya", "Lychee|Litchi", "Date", "Tangerine", "Clementine", "Persimmon", "Honeydew", "Olive", "Gooseberry", "Kumquat", "Starfruit|Carambola", "Jackfruit", "Durian", "Rambutan", "Mangosteen", "Quince", "Elderberry", "Mulberry", "Boysenberry", "Yuzu", "Loquat", "Feijoa", "Tamarind", "Soursop", "Cherimoya", "Pawpaw", "Ackee", "Physalis", "Salak"]
+    },
+    {
+      "prompt": "Name a sport played with a ball",
+      "answers": ["Soccer|Football", "Basketball", "Baseball", "Tennis", "Volleyball", "Golf", "American Football", "Rugby", "Cricket", "Table Tennis|Ping Pong", "Bowling", "Softball", "Dodgeball", "Handball", "Water Polo", "Lacrosse", "Pickleball", "Pool|Billiards", "Squash", "Field Hockey", "Kickball", "Racquetball", "Snooker", "Netball", "Polo", "Croquet", "Bocce", "Padel", "Futsal", "Wiffle Ball|Wiffleball", "Australian Rules Football|Aussie Rules", "Gaelic Football", "Hurling", "Petanque", "Jai Alai", "Sepak Takraw", "Korfball", "Goalball", "Teqball"]
+    },
+    {
+      "prompt": "Name a bone in the human body",
+      "answers": ["Femur", "Skull", "Rib", "Spine|Vertebra|Vertebrae", "Tibia", "Humerus", "Pelvis|Hip bone", "Fibula", "Radius", "Ulna", "Collarbone|Clavicle", "Kneecap|Patella", "Jaw|Jawbone|Mandible", "Sternum|Breastbone", "Shoulder blade|Scapula", "Tailbone|Coccyx", "Cranium", "Phalanges|Phalanx", "Metacarpal", "Metatarsal", "Sacrum", "Carpal", "Tarsal", "Heel bone|Calcaneus", "Stapes|Stirrup", "Maxilla", "Cheekbone|Zygomatic", "Hyoid", "Incus|Anvil", "Malleus|Hammer", "Talus", "Ilium", "Ischium", "Pubis", "Occipital", "Parietal", "Temporal", "Frontal", "Sphenoid", "Ethmoid", "Lacrimal", "Vomer", "Atlas", "Axis", "Scaphoid", "Lunate", "Triquetrum", "Pisiform", "Trapezium", "Trapezoid", "Capitate", "Hamate", "Cuboid", "Navicular", "Cuneiform"]
+    },
+    {
+      "prompt": "Name an animal that lives in the ocean",
+      "answers": ["Shark", "Whale", "Dolphin", "Octopus", "Jellyfish", "Sea Turtle", "Starfish|Sea Star", "Seal", "Crab", "Lobster", "Squid", "Clownfish", "Stingray", "Seahorse", "Orca|Killer Whale", "Shrimp", "Sea Lion", "Eel", "Tuna", "Manta Ray", "Walrus", "Sea Urchin", "Blue Whale", "Narwhal", "Pufferfish", "Swordfish", "Barracuda", "Anglerfish", "Sea Otter", "Manatee", "Hammerhead", "Beluga", "Oyster", "Clam", "Krill", "Sea Anemone|Anemone", "Sea Cucumber", "Cuttlefish", "Nautilus", "Marlin", "Sardine", "Moray Eel|Moray", "Lionfish", "Dugong", "Barnacle", "Sunfish|Mola", "Nudibranch|Sea Slug", "Hagfish", "Oarfish", "Blobfish", "Viperfish", "Vampire Squid", "Coelacanth", "Leafy Seadragon", "Siphonophore", "Sea Pen"]
+    },
+    {
+      "prompt": "Name a word that rhymes with CAT",
+      "answers": ["Hat", "Bat", "Rat", "Mat", "Sat", "Fat", "That", "Pat", "Flat", "Chat", "Splat", "Brat", "Vat", "Gnat", "Spat", "Scat", "Slat", "Combat", "Doormat", "Acrobat", "Wombat", "Copycat", "Tomcat", "Format", "Habitat", "Thermostat", "Diplomat", "Laundromat", "Aristocrat", "Bureaucrat", "Democrat", "Nonfat", "Cravat", "Begat"]
+    },
+    {
+      "prompt": "Name a capital city in Europe",
+      "answers": ["Paris", "London", "Rome", "Berlin", "Madrid", "Athens", "Amsterdam", "Vienna", "Dublin", "Moscow", "Lisbon", "Prague", "Brussels", "Stockholm", "Oslo", "Copenhagen", "Warsaw", "Budapest", "Helsinki", "Kyiv|Kiev", "Bern", "Reykjavik", "Edinburgh", "Belgrade", "Bucharest", "Sofia", "Zagreb", "Cardiff", "Bratislava", "Monaco", "Vatican City", "Luxembourg", "Ljubljana", "Tallinn", "Riga", "Vilnius", "Valletta", "Nicosia", "Belfast", "Tirana", "Minsk", "San Marino", "Sarajevo", "Skopje", "Podgorica", "Chisinau", "Andorra la Vella", "Vaduz", "Pristina"]
+    }
+  ]
+}

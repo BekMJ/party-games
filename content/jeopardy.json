@@ -1,0 +1,49 @@
+{
+  "categories": [
+    {
+      "name": "Science",
+      "clues": [
+        { "q": "This planet is known as the Red Planet.", "a": "Mars", "wrong": ["Venus", "Jupiter", "Saturn"] },
+        { "q": "H2O is the chemical formula for this.", "a": "Water", "wrong": ["Salt", "Hydrogen peroxide", "Oxygen"] },
+        { "q": "This part of the cell is called its 'powerhouse'.", "a": "Mitochondria", "wrong": ["Nucleus", "Ribosome", "Cell wall"] },
+        { "q": "The hardest natural substance on Earth.", "a": "Diamond", "wrong": ["Quartz", "Titanium", "Granite"] }
+      ]
+    },
+    {
+      "name": "Geography",
+      "clues": [
+        { "q": "The largest ocean on Earth.", "a": "Pacific", "wrong": ["Atlantic", "Indian", "Arctic"] },
+        { "q": "The capital city of Japan.", "a": "Tokyo", "wrong": ["Kyoto", "Osaka", "Seoul"] },
+        { "q": "The longest river in South America.", "a": "Amazon", "wrong": ["Orinoco", "Parana", "Magdalena"] },
+        { "q": "The smallest country in the world by area.", "a": "Vatican City", "wrong": ["Monaco", "San Marino", "Liechtenstein"] }
+      ]
+    },
+    {
+      "name": "Movies & TV",
+      "clues": [
+        { "q": "In The Lion King, the name of Simba's father.", "a": "Mufasa", "wrong": ["Scar", "Rafiki", "Zazu"] },
+        { "q": "This 1997 movie about a sinking ship won 11 Oscars.", "a": "Titanic", "wrong": ["Poseidon", "The Abyss", "Waterworld"] },
+        { "q": "The school of witchcraft and wizardry Harry Potter attends.", "a": "Hogwarts", "wrong": ["Durmstrang", "Beauxbatons", "Ilvermorny"] },
+        { "q": "Six friends hang out at the Central Perk coffee shop in this sitcom.", "a": "Friends", "wrong": ["Seinfeld", "How I Met Your Mother", "Frasier"] }
+      ]
+    },
+    {
+      "name": "Food",
+      "clues": [
+        { "q": "Guacamole is made mostly from this fruit.", "a": "Avocado", "wrong": ["Lime", "Tomato", "Cucumber"] },
+        { "q": "Sushi comes from this country.", "a": "Japan", "wrong": ["China", "Thailand", "Korea"] },
+        { "q": "This spice comes from a crocus flower and is the priciest by weight.", "a": "Saffron", "wrong": ["Vanilla", "Cardamom", "Turmeric"] },
+        { "q": "Parmesan cheese originally comes from this country.", "a": "Italy", "wrong": ["France", "Switzerland", "Greece"] }
+      ]
+    },
+    {
+      "name": "History",
+      "clues": [
+        { "q": "The first President of the United States.", "a": "George Washington", "wrong": ["Abraham Lincoln", "Thomas Jefferson", "John Adams"] },
+        { "q": "The year humans first landed on the Moon.", "a": "1969", "wrong": ["1965", "1972", "1959"] },
+        { "q": "This wall in Germany fell in 1989.", "a": "Berlin Wall", "wrong": ["Hadrian's Wall", "Great Wall", "Western Wall"] },
+        { "q": "The ancient Egyptian pyramids were mainly built as these.", "a": "Tombs", "wrong": ["Temples", "Palaces", "Lighthouses"] }
+      ]
+    }
+  ]
+}

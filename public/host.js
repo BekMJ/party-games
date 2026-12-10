@@ -1,0 +1,313 @@
+// TV / host screen.
+const socket = io();
+const app = document.getElementById('app');
+let roomCode = localStorage.getItem('pg-host-code');
+
+socket.on('connect', () => {
+  socket.emit('host:create', roomCode, (res) => {
+    roomCode = res.code;
+    localStorage.setItem('pg-host-code', roomCode);
+  });
+});
+socket.on('state', render);
+
+function hostSend(type, value) {
+  socket.emit('host:action', { type, value });
+}
+
+// ---------- live drawing canvas (kept alive between re-renders) ----------
+const tvCanvas = document.createElement('canvas');
+tvCanvas.width = tvCanvas.height = 800;
+tvCanvas.className = 'tv-canvas';
+const tvCtx = tvCanvas.getContext('2d');
+clearCanvas(tvCtx);
+let strokes = [], strokesTurn = null;
+
+socket.on('stroke', (s) => { strokes.push(s); drawStroke(tvCtx, s); });
+socket.on('clear', () => { strokes = []; clearCanvas(tvCtx); });
+
+function syncStrokes(g) {
+  if (g.turn !== strokesTurn || g.strokes.length !== strokes.length) {
+    strokesTurn = g.turn;
+    strokes = g.strokes.slice();
+    clearCanvas(tvCtx);
+    strokes.forEach(s => drawStroke(tvCtx, s));
+  }
+}
+
+// ---------- rendering ----------
+let lastScreenKey = null;
+const knownPlayers = new Set();
+
+function render(s) {
+  setTimer(s.game ? s.game.timeLeft : 0);
+  const g = s.game;
+  const key = g ? [s.gameId, g.phase, g.round, g.num, g.turn, g.clue && g.clue.q].join('|') : 'lobby';
+  if (!g) {
+    renderLobby(s);
+  } else {
+    renderGame(s);
+  }
+  // play the entrance animation only when the screen actually changes
+  if (key !== lastScreenKey) {
+    const target = document.getElementById('main') || app.querySelector('.lobby');
+    if (target) target.classList.add('enter');
+    lastScreenKey = key;
+  }
+  s.players.forEach(p => knownPlayers.add(p.id));
+  tick();
+}
+
+function avatar(p, extra = '') {
+  const isNew = !knownPlayers.has(p.id);
+  return `<div class="pl ${p.connected ? '' : 'off'} ${isNew ? 'new' : ''}" style="--c:${p.color}">
+    <div class="avatar">${esc(p.name[0].toUpperCase())}</div>
+    <div class="pname">${esc(p.name)}${extra}</div>
+  </div>`;
+}
+
+function renderLobby(s) {
+  const vip = s.players.find(p => p.id === s.vipId);
+  const connected = s.players.filter(p => p.connected).length;
+  app.innerHTML = `
+    <div class="lobby">
+      <div class="joinrow">
+        ${s.qr ? `<div class="qr">${s.qr}<div>Scan to join</div></div>` : ''}
+        <div class="joininfo">
+          <div>Scan the code, or on your phone go to</div>
+          <div class="url">${esc(s.joinUrl)}</div>
+          <div>and enter the room code</div>
+          <div class="code">${esc(s.code)}</div>
+        </div>
+      </div>
+      <div class="players">
+        ${s.players.length ? s.players.map(p => avatar(p, p.id === s.vipId ? ' <span class="vip">VIP</span>' : '')).join('')
+          : '<p class="muted">Waiting for players to join...</p>'}
+      </div>
+      <div class="games">
+        ${s.games.map(g => `
+          <button class="gamecard" data-id="${g.id}" ${connected < g.minPlayers ? 'disabled' : ''}>
+            <div class="icon">${g.icon || '🎲'}</div>
+            <h3>${esc(g.name)}</h3>
+            <p>${esc(g.desc)}</p>
+            <small>${g.minPlayers}+ player${g.minPlayers > 1 ? 's' : ''}</small>
+          </button>`).join('')}
+      </div>
+      <p class="muted">${vip ? `${esc(vip.name)} (VIP) can pick a game on their phone, or click one here.` : ''}
+        <button class="link" id="newRoom">Start a new room</button></p>
+    </div>`;
+  app.querySelectorAll('.gamecard').forEach(b => { b.onclick = () => hostSend('startGame', b.dataset.id); });
+  document.getElementById('newRoom').onclick = () => {
+    if (!confirm('Start a brand new room? Everyone will need to re-join.')) return;
+    localStorage.removeItem('pg-host-code');
+    location.reload();
+  };
+}
+
+function renderGame(s) {
+  const g = s.game;
+  const game = s.games.find(x => x.id === s.gameId) || {};
+  const ranked = [...s.players].sort((a, b) => b.score - a.score);
+  app.innerHTML = `
+    <div class="topbar">
+      <span>Join: <b>${esc(s.joinUrl)}</b> &nbsp; Code: <b>${esc(s.code)}</b></span>
+      <span class="gtitle">${game.icon || ''} <span class="gt">${esc(game.name || '')}</span></span>
+      <button class="link" id="endGame">End game</button>
+    </div>
+    <div class="gamewrap">
+      <section class="main" id="main"></section>
+      <aside class="scores">
+        ${ranked.map((p, i) => `<div class="srow ${p.connected ? '' : 'off'}" style="--c:${p.color}">
+          <span class="rank">${i + 1}</span><span class="dot"></span><span class="sname">${esc(p.name)}</span><span class="spts">${p.score}</span></div>`).join('')}
+        ${s.qr ? `<div class="qr small">${s.qr}<div>Scan to join</div></div>` : ''}
+      </aside>
+    </div>`;
+  document.getElementById('endGame').onclick = () => { if (confirm('End this game?')) hostSend('endGame'); };
+  const main = document.getElementById('main');
+
+  if (g.phase === 'over') return renderOver(main, ranked);
+  const fn = HOST_SCREENS[g.type];
+  if (fn) fn(main, g, s);
+}
+
+function renderOver(main, ranked) {
+  main.innerHTML = `
+    <div class="center">
+      <h1>Game over!</h1>
+      <ol class="final">
+        ${ranked.map((p, i) => `<li style="--c:${p.color}" class="${i === 0 ? 'winner' : ''}">
+          <span>${esc(p.name)}</span><b>${p.score}</b></li>`).join('')}
+      </ol>
+      <p class="muted">Back to the lobby in <span class="timer"></span>s</p>
+      <button class="big" id="lobbyBtn">Back to lobby</button>
+    </div>`;
+  document.getElementById('lobbyBtn').onclick = () => hostSend('endGame');
+}
+
+function nextButton(main) {
+  const b = document.getElementById('nextBtn');
+  if (b) b.onclick = () => hostSend('next');
+}
+
+const HOST_SCREENS = {
+  wordgrid(main, g) {
+    const grid = `<div class="tvgrid">${g.grid.map(r => r.map(c => `<div>${esc(c)}</div>`).join('')).join('')}</div>`;
+    if (g.phase === 'play') {
+      main.innerHTML = `<div class="split">
+        ${grid}
+        <div class="center side">
+          <p class="muted">Round ${g.round} of ${g.rounds}</p>
+          <h2>Find words on your phone!</h2>
+          <p>Chain letters that touch (diagonals too), 3+ letters.<br>Only words <b>nobody else</b> finds score.</p>
+          <div class="timer bigtimer"></div>
+          <div class="counts">${g.counts.map(c => `<div>${esc(c.name)}: <b>${c.n}</b> words</div>`).join('')}</div>
+        </div></div>`;
+      return;
+    }
+    main.innerHTML = `<div class="split">
+      ${grid}
+      <div class="side">
+        <h2>Round ${g.round} results</h2>
+        ${g.results.map(r => `<div class="result"><div class="rhead"><b>${esc(r.name)}</b><span>+${r.pts}</span></div>
+          <div class="words">${r.words.map(w => `<span class="${w.unique ? 'uniq' : 'dup'}">${esc(w.w)}</span>`).join(' ') || '<span class="muted">no words</span>'}</div></div>`).join('')}
+        <p class="muted">Crossed-out words were found by more than one player.<br>
+          There were ${g.missed.total} words in the grid, the longest were: <b>${g.missed.longest.map(esc).join(', ')}</b></p>
+        <button class="big" id="nextBtn">Next</button> <span class="timer"></span>
+      </div></div>`;
+    nextButton(main);
+  },
+
+  wordbuilder(main, g) {
+    const tiles = `<div class="track big">${g.tiles.map(t => `<span class="tile">${t.l}<sub>${t.v}</sub></span>`).join('')}</div>`;
+    if (g.phase === 'play') {
+      main.innerHTML = `<div class="center">
+        <p class="muted">Round ${g.round} of ${g.rounds}</p>
+        <h1>Build the best word from these tiles!</h1>
+        ${tiles}
+        <p>Rare letters score more. Use all 7 for a <b>+50</b> bonus.</p>
+        <div class="timer bigtimer"></div>
+        <p class="muted">${g.submitted} player${g.submitted === 1 ? ' has' : 's have'} a word</p></div>`;
+      return;
+    }
+    main.innerHTML = `<div class="center">
+      ${tiles}
+      <div class="votes">${g.results.map(r => `<div class="vrow"><span>${esc(r.name)}: <b>${esc(r.word.toUpperCase()) || '—'}</b></span><b>${r.score}</b></div>`).join('')}</div>
+      <p class="status">Best possible word: <b>${esc(g.best.word)}</b> (${g.best.score} points)</p>
+      <button class="big" id="nextBtn">Next</button> <span class="timer"></span></div>`;
+    nextButton(main);
+  },
+
+  deepcut(main, g) {
+    if (g.phase === 'answer') {
+      main.innerHTML = `<div class="center">
+        <p class="muted">Question ${g.num} of ${g.total}</p>
+        <h1 class="prompt">${esc(g.prompt)}</h1>
+        <p class="status">Type the <b>rarest</b> correct answer you can think of!</p>
+        <div class="timer bigtimer"></div>
+        <p class="muted">${g.answered} / ${g.players} answered</p></div>`;
+      return;
+    }
+    main.innerHTML = `<div class="center">
+      <h2>${esc(g.prompt)}</h2>
+      <div class="votes">${g.results.length ? g.results.map(r => `<div class="vrow ${r.valid ? '' : 'wrongans'}">
+        <span>${esc(r.name)}: <b>${esc(r.text)}</b>${r.unique ? ' <span class="badge">only one!</span>' : ''}</span>
+        <b>${r.valid ? '+' + r.pts : 'not on the list'}</b></div>`).join('') : '<p class="muted">Nobody answered.</p>'}</div>
+      <p class="muted">Common answers: ${g.examples.common.map(esc).join(', ')}<br>
+        Deep cuts: ${g.examples.rare.map(esc).join(', ')}</p>
+      <button class="big" id="nextBtn">Next</button> <span class="timer"></span></div>`;
+    nextButton(main);
+  },
+
+  jeopardy(main, g) {
+    if (g.phase === 'board') {
+      const rows = Math.max(...g.board.map(c => c.clues.length));
+      let cells = g.board.map(c => `<div class="jhead">${esc(c.name)}</div>`).join('');
+      for (let r = 0; r < rows; r++) {
+        g.board.forEach(c => {
+          const cl = c.clues[r];
+          cells += `<div class="jcell ${cl && cl.used ? 'used' : ''}">${cl && !cl.used ? '$' + cl.value : ''}</div>`;
+        });
+      }
+      main.innerHTML = `
+        <div class="jboard" style="grid-template-columns:repeat(${g.board.length},1fr)">${cells}</div>
+        <p class="status">${esc(g.picker)} is picking a clue... <span class="timer"></span></p>`;
+      return;
+    }
+    const c = g.clue;
+    let status = '';
+    if (g.phase === 'clue') {
+      status = `${g.lastWrong ? `<p class="bad">${esc(g.lastWrong)} was wrong!</p>` : ''}
+        <p class="status">BUZZ IN on your phone! <span class="timer"></span></p>`;
+    } else if (g.phase === 'answer') {
+      status = `<p class="status"><b>${esc(g.buzzer)}</b> buzzed in! <span class="timer"></span></p>
+        <div class="choices">${c.choices.map(x => `<div class="choice">${esc(x)}</div>`).join('')}</div>`;
+    } else if (g.phase === 'reveal') {
+      const r = g.result;
+      status = `<p class="answer">${esc(r.answer)}</p>
+        <p class="status">${r.winner ? `<b>${esc(r.winner)}</b> got it! +$${r.value}` : 'Nobody got it.'}</p>`;
+    }
+    main.innerHTML = `
+      <div class="cluecard">
+        <div class="cat">${esc(c.category)} – $${c.value}</div>
+        <div class="q">${esc(c.q)}</div>
+      </div>
+      ${status}`;
+  },
+
+  drawing(main, g) {
+    if (g.phase === 'choose') {
+      main.innerHTML = `<div class="center"><h1>${esc(g.drawer)} is choosing a word...</h1>
+        <p class="status">Get ready to guess on your phones! <span class="timer"></span></p></div>`;
+      return;
+    }
+    main.innerHTML = `
+      <div class="drawlayout">
+        <div id="canvasSlot"></div>
+        <div class="drawside">
+          <h2>${esc(g.drawer)} is drawing</h2>
+          <div class="hint">${g.word ? esc(g.word) : esc(g.hint)}</div>
+          ${g.phase === 'reveal' ? '<p class="status">Time\'s up!</p>' : '<div class="timer bigtimer"></div>'}
+          <p>${g.guessedCount} / ${g.guesserCount} guessed it</p>
+          <ul class="feed">
+            ${g.feed.map(f => f.correct
+              ? `<li class="good">${esc(f.name)} guessed it!</li>`
+              : `<li><b>${esc(f.name)}:</b> ${esc(f.text)}</li>`).join('')}
+          </ul>
+        </div>
+      </div>`;
+    syncStrokes(g);
+    document.getElementById('canvasSlot').appendChild(tvCanvas);
+  },
+
+  imposter(main, g) {
+    const head = `<p class="muted">Round ${g.round} of ${g.rounds} &middot; Category: <b>${esc(g.category)}</b></p>`;
+    const votes = g.voteCounts ? `<div class="votes">${g.voteCounts.map(v =>
+      `<div class="vrow ${v.isImposter ? 'imp' : ''}"><span>${esc(v.name)}</span><b>${v.votes} vote${v.votes === 1 ? '' : 's'}</b></div>`).join('')}</div>` : '';
+
+    if (g.phase === 'clues') {
+      main.innerHTML = `<div class="center">${head}
+        <h1>Check your phone for the secret word</h1>
+        <p class="status">Go around and say ONE word clue each, in this order:</p>
+        <ol class="order">${g.order.map(n => `<li>${esc(n)}</li>`).join('')}</ol>
+        <p>Ready to vote: ${g.readyCount} / ${g.total} &nbsp; <span class="timer"></span></p>
+        <button class="big" id="forceVote">Start voting now</button></div>`;
+      document.getElementById('forceVote').onclick = () => hostSend('forceVote');
+    } else if (g.phase === 'vote') {
+      main.innerHTML = `<div class="center">${head}
+        <h1>Who is the imposter?</h1>
+        <p class="status">Vote on your phones! ${g.votedCount} / ${g.total} voted &nbsp; <span class="timer"></span></p></div>`;
+    } else if (g.phase === 'guess') {
+      main.innerHTML = `<div class="center">${head}
+        <h1><span class="bad">${esc(g.imposter)}</span> was the imposter!</h1>
+        ${votes}
+        <p class="status">But they can still steal points by guessing the word... <span class="timer"></span></p></div>`;
+    } else if (g.phase === 'reveal') {
+      main.innerHTML = `<div class="center">${head}
+        <h1>The word was "${esc(g.word)}"</h1>
+        <p class="status">${esc(g.outcome)}</p>
+        ${votes}
+        <button class="big" id="nextRound">Next</button> <span class="timer"></span></div>`;
+      document.getElementById('nextRound').onclick = () => hostSend('next');
+    }
+  },
+};

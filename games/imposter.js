@@ -1,0 +1,182 @@
+// Imposter: everyone sees the secret word except the imposter, who only sees
+// the category. Players take turns saying one clue out loud, then vote on
+// their phones. If the imposter is caught they get one chance to guess the word.
+// Words live in content/imposter-words.json.
+const { BaseGame, shuffle, pick } = require('./base');
+const DATA = require('../content/imposter-words.json');
+
+const ROUNDS = 3;
+
+class Imposter extends BaseGame {
+  static title = 'Imposter';
+  static icon = '🕵️';
+  static description = 'Everyone knows the secret word... except the imposter. Give clues, then vote!';
+  static minPlayers = 3;
+
+  start() {
+    this.round = 0;
+    this.nextRound();
+  }
+
+  nextRound() {
+    this.round++;
+    const ids = this.connectedIds;
+    if (this.round > ROUNDS || ids.length < 3) return this.finish();
+    this.participants = ids;
+    this.imposter = pick(ids);
+    const cat = pick(DATA.categories);
+    this.category = cat.name;
+    this.word = pick(cat.words);
+    this.catWords = cat.words;
+    this.order = shuffle(ids);
+    if (this.order[0] === this.imposter) this.order.push(this.order.shift()); // imposter never goes first
+    this.ready = new Set();
+    this.votes = new Map();
+    this.voteCounts = null;
+    this.result = null;
+    this.phase = 'clues';
+    this.setTimer(180, () => this.startVote());
+  }
+
+  active() {
+    return this.participants.filter(id => this.room.player(id) && this.room.player(id).connected);
+  }
+
+  startVote() {
+    this.phase = 'vote';
+    this.setTimer(45, () => this.tally());
+  }
+
+  tally() {
+    const counts = new Map(this.participants.map(id => [id, 0]));
+    for (const [voter, target] of this.votes) {
+      counts.set(target, (counts.get(target) || 0) + 1);
+      if (target === this.imposter) this.addScore(voter, 100);
+    }
+    const max = Math.max(...counts.values());
+    const top = [...counts].filter(([, n]) => n === max).map(([id]) => id);
+    this.voteCounts = this.participants
+      .map(id => ({ name: this.name(id), votes: counts.get(id), isImposter: id === this.imposter }))
+      .sort((a, b) => b.votes - a.votes);
+    const caught = max > 0 && top.length === 1 && top[0] === this.imposter;
+    if (caught) {
+      this.phase = 'guess';
+      const others = shuffle(this.catWords.filter(w => w !== this.word)).slice(0, 5);
+      this.guessOptions = shuffle([this.word, ...others]);
+      this.setTimer(20, () => this.resolveGuess(null));
+    } else {
+      this.addScore(this.imposter, 300);
+      this.result = { caught: false };
+      this.toReveal();
+    }
+  }
+
+  resolveGuess(guess) {
+    const right = guess === this.word;
+    if (right) this.addScore(this.imposter, 200);
+    this.result = { caught: true, guess, guessedRight: right };
+    this.toReveal();
+  }
+
+  toReveal() {
+    this.phase = 'reveal';
+    this.setTimer(15, () => this.nextRound());
+  }
+
+  onAction(id, { type, value }) {
+    const isVip = this.room.vip && this.room.vip.id === id;
+    if (type === 'ready' && this.phase === 'clues' && this.participants.includes(id)) {
+      this.ready.add(id);
+      if (this.active().every(a => this.ready.has(a))) this.startVote();
+    } else if (type === 'vote' && this.phase === 'vote' && this.participants.includes(id)
+      && this.participants.includes(value) && value !== id) {
+      this.votes.set(id, value);
+      if (this.active().every(a => this.votes.has(a))) this.tally();
+    } else if (type === 'guessWord' && this.phase === 'guess' && id === this.imposter) {
+      this.resolveGuess(value);
+    } else if (type === 'next' && this.phase === 'reveal' && isVip) {
+      this.nextRound();
+    } else {
+      return;
+    }
+    this.update();
+  }
+
+  onHostAction({ type }) {
+    if (type === 'forceVote' && this.phase === 'clues') this.startVote();
+    else if (type === 'next' && this.phase === 'reveal') this.nextRound();
+  }
+
+  outcomeText() {
+    const imp = this.name(this.imposter);
+    if (!this.result) return '';
+    if (!this.result.caught) return `${imp} was the imposter and got away with it! (+300)`;
+    if (this.result.guessedRight) return `${imp} was caught... but guessed the word "${this.word}"! (+200)`;
+    return `${imp} was caught and didn't guess the word. Crew wins!`;
+  }
+
+  hostView() {
+    const showSecret = this.phase === 'guess' || this.phase === 'reveal';
+    return {
+      type: 'imposter',
+      phase: this.phase,
+      timeLeft: this.timeLeft(),
+      round: this.round,
+      rounds: ROUNDS,
+      category: this.category,
+      order: (this.order || []).map(id => this.name(id)),
+      readyCount: this.ready ? this.ready.size : 0,
+      votedCount: this.votes ? this.votes.size : 0,
+      total: this.participants ? this.active().length : 0,
+      voteCounts: showSecret ? this.voteCounts : null,
+      imposter: showSecret ? this.name(this.imposter) : null,
+      word: this.phase === 'reveal' ? this.word : null,
+      outcome: this.phase === 'reveal' ? this.outcomeText() : null,
+    };
+  }
+
+  playerView(id) {
+    if (this.phase === 'over') return this.overPlayerView(id);
+    if (!this.participants.includes(id)) return { screen: 'msg', title: 'Hang tight', text: 'You\'ll join next round.' };
+    const isImp = id === this.imposter;
+    switch (this.phase) {
+      case 'clues':
+        return {
+          screen: 'role',
+          key: 'role' + this.round,
+          title: `Round ${this.round} of ${ROUNDS}`,
+          secret: isImp ? 'You are the IMPOSTER' : this.word,
+          secretSub: isImp ? `Category: ${this.category}. Blend in!` : `Category: ${this.category}`,
+          imposter: isImp,
+          text: 'Take turns saying ONE word clue out loud (order is on the TV).',
+          action: 'ready',
+          button: 'Ready to vote',
+          done: this.ready.has(id) ? 'Waiting for everyone to be ready...' : null,
+        };
+      case 'vote':
+        if (this.votes.has(id)) return { screen: 'msg', title: 'Vote locked in', text: 'Waiting for the others...' };
+        return {
+          screen: 'choice', title: 'Who is the imposter?', action: 'vote',
+          options: this.participants.filter(p => p !== id).map(p => ({ label: this.name(p), value: p })),
+        };
+      case 'guess':
+        if (isImp) {
+          return {
+            screen: 'choice', title: 'You were caught!', text: 'Guess the secret word to steal points:',
+            action: 'guessWord', options: this.guessOptions.map(w => ({ label: w, value: w })),
+          };
+        }
+        return { screen: 'msg', title: `${this.name(this.imposter)} was caught!`, text: 'They\'re trying to guess the word...' };
+      case 'reveal': {
+        const view = { screen: 'msg', title: `The word was "${this.word}"`, text: this.outcomeText() };
+        if (this.room.vip && this.room.vip.id === id) {
+          return { ...view, screen: 'choice', action: 'next', options: [{ label: this.round >= ROUNDS ? 'See results' : 'Next round', value: 1 }] };
+        }
+        return view;
+      }
+    }
+    return { screen: 'msg', title: 'Imposter', text: '' };
+  }
+}
+
+module.exports = Imposter;

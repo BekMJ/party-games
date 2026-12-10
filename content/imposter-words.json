@@ -1,0 +1,10 @@
+{
+  "categories": [
+    { "name": "Food", "words": ["Pizza", "Sushi", "Tacos", "Pancakes", "Spaghetti", "Burger", "Popcorn", "Salad", "Donut", "Burrito"] },
+    { "name": "Animals", "words": ["Lion", "Penguin", "Kangaroo", "Dolphin", "Owl", "Elephant", "Snake", "Giraffe", "Panda", "Shark"] },
+    { "name": "Places", "words": ["Beach", "Airport", "Hospital", "Library", "Zoo", "Gym", "Movie theater", "Supermarket", "School", "Campground"] },
+    { "name": "Jobs", "words": ["Doctor", "Firefighter", "Chef", "Teacher", "Pilot", "Police officer", "Dentist", "Farmer", "Astronaut", "Barber"] },
+    { "name": "Sports", "words": ["Soccer", "Basketball", "Tennis", "Golf", "Swimming", "Baseball", "Bowling", "Boxing", "Skiing", "Volleyball"] },
+    { "name": "Things at home", "words": ["Couch", "Fridge", "Toothbrush", "Lamp", "Microwave", "Pillow", "Mirror", "Remote", "Toaster", "Bathtub"] }
+  ]
+}
