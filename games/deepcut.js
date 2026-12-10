@@ -48,6 +48,12 @@ class DeepCut extends BaseGame {
     }
   }
 
+  // The last player we were waiting on left: score now instead of waiting out the timer.
+  onPlayerLeave() {
+    const ids = this.connectedIds;
+    if (this.phase === 'answer' && ids.length && ids.every(p => this.answers.has(p))) this.score();
+  }
+
   score() {
     const list = this.prompt.answers;
     const pos = new Map([...this.answers].map(([id, t]) => [id, this.lookup.get(norm(t))]));

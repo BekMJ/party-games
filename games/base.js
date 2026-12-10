@@ -32,8 +32,12 @@ class BaseGame {
     this.timer = setTimeout(() => {
       this.timer = null;
       this.deadline = 0;
-      fn();
-      this.update();
+      try {
+        fn();
+        this.update();
+      } catch (err) {
+        console.error('Error in game timer:', err); // never take the whole server down
+      }
     }, seconds * 1000);
   }
   clearTimer() {

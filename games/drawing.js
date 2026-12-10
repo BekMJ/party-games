@@ -104,8 +104,11 @@ class Drawing extends BaseGame {
   }
 
   onPlayerLeave(id) {
-    if (this.phase === 'drawing' && id === this.drawer) {
-      this.endTurn();
+    if (id === this.drawer) {
+      if (this.phase === 'choose') this.nextTurn(); // never picked a word: skip their turn
+      else if (this.phase === 'drawing') this.endTurn();
+    } else if (this.phase === 'drawing' && this.guessers().every(g => this.guessed.has(g))) {
+      this.endTurn(); // everyone still here has already guessed it
     }
   }
 

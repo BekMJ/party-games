@@ -134,7 +134,7 @@ class Room {
   }
 
   startGame(id) {
-    const G = GAMES[id];
+    const G = Object.hasOwn(GAMES, id) && GAMES[id]; // hasOwn: ignore "toString" etc.
     if (!G || this.game) return;
     if (this.connectedPlayers.length < G.minPlayers) return;
     for (const p of this.players) p.score = 0;
@@ -157,9 +157,24 @@ io.on('connection', (socket) => {
   let player = null;
   let isHost = false;
 
+  // Every handler goes through this: a malformed message or a bug inside a game
+  // is logged instead of crashing the server for everyone. Clients may omit the
+  // ack callback (or send junk in its place), so `cb` is always safe to call.
+  function on(event, fn) {
+    socket.on(event, (...args) => {
+      const last = args[args.length - 1];
+      const cb = typeof last === 'function' ? args.pop() : () => {};
+      try {
+        fn(args[0] ?? {}, cb);
+      } catch (err) {
+        console.error(`Error handling "${event}":`, err);
+      }
+    });
+  }
+
   // ---------- Host screen ----------
-  socket.on('host:create', (reclaimCode, cb) => {
-    let r = reclaimCode && rooms.get(reclaimCode);
+  on('host:create', (reclaimCode, cb) => {
+    let r = typeof reclaimCode === 'string' && rooms.get(reclaimCode);
     if (!r) {
       r = new Room(makeCode());
       rooms.set(r.code, r);
@@ -167,12 +182,12 @@ io.on('connection', (socket) => {
     r.hostSocket = socket.id;
     room = r;
     isHost = true;
-    cb && cb({ code: r.code });
+    cb({ code: r.code });
     r.broadcast();
   });
 
-  socket.on('host:action', (data) => {
-    if (!isHost || !room || !data) return;
+  on('host:action', (data) => {
+    if (!isHost || !room) return;
     if (data.type === 'startGame') room.startGame(data.value);
     else if (data.type === 'endGame') room.endGame();
     else if (data.type === 'kick') {
@@ -186,6 +201,15 @@ io.on('connection', (socket) => {
 
   // ---------- Phones ----------
   function attach(r, p) {
+    // This socket was already someone else: release that player so they don't
+    // linger as a "connected" ghost nobody controls.
+    if (player && player !== p && player.socketId === socket.id) {
+      player.connected = false;
+      player.socketId = null;
+      player.leftAt = Date.now();
+      if (room.game && room.game.onPlayerLeave) room.game.onPlayerLeave(player.id);
+      if (room !== r) room.broadcast();
+    }
     room = r;
     player = p;
     p.socketId = socket.id;
@@ -193,13 +217,13 @@ io.on('connection', (socket) => {
     socket.join(r.code);
   }
 
-  socket.on('join', ({ code, name } = {}, cb) => {
+  on('join', ({ code, name }, cb) => {
     code = String(code || '').trim().toUpperCase();
     name = String(name || '').trim().slice(0, 14);
     const r = rooms.get(code);
     if (!r) return cb({ error: 'No room with that code.' });
     if (!name) return cb({ error: 'Please enter a name.' });
-    if (r.players.length >= MAX_PLAYERS) return cb({ error: 'Room is full.' });
+    // Rejoining under your old name must work even when the room is full.
     const taken = r.players.find(p => p.name.toLowerCase() === name.toLowerCase());
     if (taken) {
       if (taken.connected) return cb({ error: 'That name is taken.' });
@@ -207,6 +231,13 @@ io.on('connection', (socket) => {
       attach(r, taken);
       cb({ ok: true, playerId: taken.id, code: r.code });
       return r.broadcast();
+    }
+    if (r.players.length >= MAX_PLAYERS) {
+      // Make room by dropping whoever has been disconnected the longest, if anyone.
+      const gone = r.players.filter(p => !p.connected).sort((a, b) => a.leftAt - b.leftAt)[0];
+      if (!gone) return cb({ error: 'Room is full.' });
+      r.players = r.players.filter(p => p !== gone);
+      if (r.game && r.game.onPlayerLeave) r.game.onPlayerLeave(gone.id);
     }
     const used = new Set(r.players.map(p => p.color));
     const p = {
@@ -224,7 +255,7 @@ io.on('connection', (socket) => {
     r.broadcast();
   });
 
-  socket.on('rejoin', ({ code, playerId } = {}, cb) => {
+  on('rejoin', ({ code, playerId }, cb) => {
     const r = rooms.get(String(code || '').toUpperCase());
     const p = r && r.player(playerId);
     if (!p) return cb({ error: 'gone' });
@@ -233,7 +264,7 @@ io.on('connection', (socket) => {
     r.broadcast();
   });
 
-  socket.on('leave', () => {
+  on('leave', () => {
     if (!room || !player) return;
     room.players = room.players.filter(p => p.id !== player.id);
     if (room.game && room.game.onPlayerLeave) room.game.onPlayerLeave(player.id);
@@ -242,8 +273,8 @@ io.on('connection', (socket) => {
     player = null;
   });
 
-  socket.on('action', (data) => {
-    if (!room || !player || !data) return;
+  on('action', (data) => {
+    if (!room || !player) return;
     if (!room.game) {
       if (data.type === 'startGame' && room.vip && room.vip.id === player.id) room.startGame(data.value);
       return;
@@ -252,12 +283,13 @@ io.on('connection', (socket) => {
     room.game.onAction(player.id, data);
   });
 
-  socket.on('disconnect', () => {
+  on('disconnect', () => {
     if (!room) return;
     if (isHost && room.hostSocket === socket.id) room.hostSocket = null;
     if (player && player.socketId === socket.id) {
       player.connected = false;
       player.socketId = null;
+      player.leftAt = Date.now();
       if (room.game && room.game.onPlayerLeave) room.game.onPlayerLeave(player.id);
       room.broadcast();
     }

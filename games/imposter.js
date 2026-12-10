@@ -102,6 +102,14 @@ class Imposter extends BaseGame {
     this.update();
   }
 
+  // Someone disconnected or left: don't make everyone wait out the timer for them.
+  onPlayerLeave(id) {
+    const active = this.active();
+    if (this.phase === 'clues' && active.length && active.every(a => this.ready.has(a))) this.startVote();
+    else if (this.phase === 'vote' && active.length && active.every(a => this.votes.has(a))) this.tally();
+    else if (this.phase === 'guess' && id === this.imposter) this.resolveGuess(null);
+  }
+
   onHostAction({ type }) {
     if (type === 'forceVote' && this.phase === 'clues') this.startVote();
     else if (type === 'next' && this.phase === 'reveal') this.nextRound();
