@@ -5,8 +5,6 @@
 const { BaseGame, shuffle } = require('./base');
 const DATA = require('../content/deepcut.json');
 
-const QUESTIONS = 7;
-const ANSWER_SECONDS = 25;
 
 const norm = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
   .replace(/^the\s+/, '').replace(/[^a-z0-9]/g, '');
@@ -16,9 +14,13 @@ class DeepCut extends BaseGame {
   static icon = '🌊';
   static description = 'Give the rarest correct answer you can. Obvious answers score low!';
   static minPlayers = 1;
+  static settings = [
+    { key: 'questions', label: 'Questions', default: 7, options: [{ label: '5', value: 5 }, { label: '7', value: 7 }, { label: '10', value: 10 }] },
+    { key: 'seconds', label: 'Answer time', default: 25, options: [{ label: '20s', value: 20 }, { label: '25s', value: 25 }, { label: '35s', value: 35 }] },
+  ];
 
   start() {
-    this.prompts = shuffle(DATA.prompts).slice(0, QUESTIONS);
+    this.prompts = shuffle(DATA.prompts).slice(0, this.setting('questions'));
     this.index = -1;
     this.nextPrompt();
   }
@@ -33,7 +35,7 @@ class DeepCut extends BaseGame {
     this.answers = new Map(); // id -> typed text
     this.results = null;
     this.phase = 'answer';
-    this.setTimer(ANSWER_SECONDS, () => this.score());
+    this.setTimer(this.setting('seconds'), () => this.score());
   }
 
   get prompt() { return this.prompts[this.index]; }

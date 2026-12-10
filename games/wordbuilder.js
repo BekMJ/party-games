@@ -4,8 +4,6 @@
 const { BaseGame } = require('./base');
 const dict = require('./dictionary');
 
-const ROUNDS = 3;
-const ROUND_SECONDS = 60;
 const TILES = 7;
 const VALUES = { a: 1, e: 1, i: 1, o: 1, u: 1, l: 1, n: 1, s: 1, t: 1, r: 1, d: 2, g: 2, b: 3, c: 3, m: 3, p: 3,
   f: 4, h: 4, v: 4, w: 4, y: 4, k: 5, j: 8, x: 8, q: 10, z: 10 };
@@ -45,6 +43,10 @@ class WordBuilder extends BaseGame {
   static icon = '🧩';
   static description = 'Same 7 letter tiles for everyone. Build the highest-scoring word!';
   static minPlayers = 1;
+  static settings = [
+    { key: 'rounds', label: 'Rounds', default: 3, options: [{ label: '2', value: 2 }, { label: '3', value: 3 }, { label: '4', value: 4 }, { label: '5', value: 5 }] },
+    { key: 'seconds', label: 'Round time', default: 60, options: [{ label: '45s', value: 45 }, { label: '60s', value: 60 }, { label: '90s', value: 90 }] },
+  ];
 
   start() {
     this.round = 0;
@@ -53,7 +55,7 @@ class WordBuilder extends BaseGame {
 
   nextRound() {
     this.round++;
-    if (this.round > ROUNDS) return this.finish();
+    if (this.round > this.setting('rounds')) return this.finish();
     let tiles, best;
     do {
       best = null;
@@ -68,7 +70,7 @@ class WordBuilder extends BaseGame {
     this.words = new Map(); // id -> {word, score}
     this.feedback = new Map();
     this.phase = 'play';
-    this.setTimer(ROUND_SECONDS, () => this.score());
+    this.setTimer(this.setting('seconds'), () => this.score());
   }
 
   onAction(id, { type, value }) {
@@ -115,7 +117,7 @@ class WordBuilder extends BaseGame {
       phase: this.phase,
       timeLeft: this.timeLeft(),
       round: this.round,
-      rounds: ROUNDS,
+      rounds: this.setting('rounds'),
       tiles: this.tiles ? this.tileList() : [],
       submitted: this.words ? this.words.size : 0,
       results: this.phase === 'results' ? this.results : null,
@@ -133,7 +135,7 @@ class WordBuilder extends BaseGame {
     return {
       screen: 'tiles',
       key: 'tiles' + this.round,
-      title: `Round ${this.round} of ${ROUNDS}`,
+      title: `Round ${this.round} of ${this.setting('rounds')}`,
       tiles: this.tileList(),
       action: 'word',
       feedback: this.feedback.get(id) || 'Tap tiles to spell a word',

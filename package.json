@@ -1,10 +1,11 @@
 {
   "name": "party-games",
   "version": "1.0.0",
-  "description": "Phone-as-controller party games: Jeopardy, Drawing, Imposter",
+  "description": "Phone-as-controller party games: Jeopardy, Draw & Guess, Imposter, Bluff, Drawing Telephone and more",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node --test test/"
   },
   "dependencies": {
     "an-array-of-english-words": "^1.3.1",

@@ -372,3 +372,49 @@ body.host { font-size: clamp(16px, 1.55vw, 30px); min-height: 100vh; }
 }
 .catchip:hover:not(:disabled) { background: var(--glass-2); }
 .catchip:disabled:not(.on) { opacity: .35; cursor: default; }
+
+/* Game settings rows (phone + TV) */
+.setrow { display: flex; flex-direction: column; gap: 6px; margin: 14px 0; text-align: left; }
+.setrow > span { font-weight: 800; color: var(--muted); font-size: .85em; text-transform: uppercase; letter-spacing: .05em; }
+.seg { display: flex; gap: 8px; flex-wrap: wrap; }
+.seg .opt, .seg .catchip { flex: 1; padding: .7em .4em; font-size: 1em; }
+.center.setup { max-width: 34em; margin: 4vh auto; }
+.center.setup .setrow { align-items: stretch; }
+.icon.big { font-size: 3em; }
+.setbtns { display: flex; gap: 12px; justify-content: center; align-items: center; margin-top: 1em; }
+
+/* Bets */
+.wagerval { font-size: 3em; font-weight: 900; color: var(--accent); margin: 16px 0 8px; }
+input[type=range] { width: 100%; accent-color: var(--accent); height: 36px; }
+
+/* Avatars */
+.facebtn { background: none; border: 0; padding: 0; display: inline-flex; }
+.facebtn img { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--c); background: #fff; object-fit: cover; }
+img.avatar.drawn { object-fit: cover; background: #fff; padding: 0; }
+img.mini, .mini { width: 1.5em; height: 1.5em; border-radius: 50%; object-fit: cover; background: #fff; border: 2px solid var(--c); margin-right: .4em; vertical-align: middle; }
+.overlay { position: fixed; inset: 0; z-index: 100; background: rgba(10, 5, 25, .85); display: flex; align-items: center; justify-content: center; padding: 16px; backdrop-filter: blur(6px); }
+.overlaycard { background: var(--bg2); border: 1px solid var(--line); border-radius: 24px; padding: 18px; width: 100%; max-width: 380px; text-align: center; box-shadow: var(--shadow); }
+.overlaycard h2 { margin: 0 0 4px; }
+.pad.avatarpad { width: 70vw; max-width: 260px; height: auto; aspect-ratio: 1; border-radius: 50%; }
+
+/* Audience */
+.audience { display: inline-block; margin: 0 .6em; padding: .1em .7em; border-radius: 999px; background: var(--glass); border: 1px solid var(--line); font-size: .85em; color: var(--muted); }
+
+/* Daily Double / Final Jeopardy headline */
+h1.dd { font-size: 3em; letter-spacing: .04em; color: var(--accent); text-shadow: 0 6px 30px rgba(255, 207, 74, .45); animation: pop .5s cubic-bezier(.2, .9, .3, 1.4) both; }
+
+/* Bluff */
+.blank { display: inline-block; min-width: 4em; border-bottom: .12em solid var(--accent); color: transparent; }
+.bluffopts { grid-template-columns: repeat(auto-fit, minmax(14em, 1fr)); }
+.vrow.truth { border: 2px solid var(--good); background: rgba(61, 220, 132, .14); }
+.gamecard[data-id="bluff"] { --g1: #b061ff; --g2: #5b2a9e; }
+.gamecard[data-id="telephone"] { --g1: #ff7a3d; --g2: #a33a12; }
+
+/* Drawing Telephone */
+.guessimg { width: 100%; max-width: 360px; aspect-ratio: 1; border-radius: 16px; background: #fff; margin: 8px auto; display: block; }
+.telpair { display: flex; align-items: center; justify-content: center; gap: 1.2em; margin: .6em 0; }
+.telprev { opacity: .6; transform: scale(.75); }
+.telarrow { font-size: 3em; color: var(--accent); }
+.telimg { width: 38vh; height: 38vh; border-radius: 18px; background: #fff; box-shadow: var(--shadow); }
+.telbox { font-size: 1.6em; font-weight: 800; padding: .8em 1.2em; border-radius: 18px; background: var(--glass); border: 1px solid var(--line); max-width: 16em; }
+.telbox.big { font-size: 2.4em; margin: .4em auto; }

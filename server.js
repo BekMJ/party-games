@@ -11,6 +11,8 @@ const QRCode = require('qrcode');
 
 const PORT = process.env.PORT || 3000;
 const MAX_PLAYERS = 12;
+const MAX_AUDIENCE = 100;    // extra people who join a full room watch and vote along
+const MAX_AVATAR = 80000;    // characters in a drawn avatar's data URL (~60 KB)
 const COLORS = ['#ff595e', '#ffca3a', '#8ac926', '#1982c4', '#6a4c93', '#ff924c',
   '#52a675', '#4267ac', '#c5ca30', '#f15bb5', '#00bbf9', '#9b5de5'];
 
@@ -19,16 +21,19 @@ const GAMES = {
   jeopardy: require('./games/jeopardy'),
   drawing: require('./games/drawing'),
   imposter: require('./games/imposter'),
+  bluff: require('./games/bluff'),
+  telephone: require('./games/telephone'),
   wordgrid: require('./games/wordgrid'),
   wordbuilder: require('./games/wordbuilder'),
   deepcut: require('./games/deepcut'),
 };
+const gameClass = (id) => Object.hasOwn(GAMES, id) && GAMES[id]; // hasOwn: ignore "toString" etc.
 
 const app = express();
 app.use(express.static(path.join(__dirname, 'public')));
 app.get('/host', (req, res) => res.sendFile(path.join(__dirname, 'public', 'host.html')));
 const server = http.createServer(app);
-const io = new Server(server);
+const io = new Server(server, { maxHttpBufferSize: 200 * 1024 }); // room for drawings and avatars
 
 // Find this computer's Wi-Fi/LAN address so phones know where to connect.
 // Prefers normal home-network addresses (192.168.x.x) over virtual adapters.
@@ -54,13 +59,28 @@ function makeCode() {
   return code;
 }
 
+// A game's settings with every value filled in (defaults for anything missing or invalid).
+function cleanSettings(G, values = {}) {
+  const out = {};
+  for (const s of G.settings || []) {
+    out[s.key] = s.options.some(o => o.value === values[s.key]) ? values[s.key] : s.default;
+  }
+  return out;
+}
+
 class Room {
   constructor(code) {
     this.code = code;
+    // Secret the TV gets when it creates the room. Only a TV that knows it can take the
+    // room back after a reload, so a phone that knows the room code can't hijack the screen.
+    this.hostKey = crypto.randomUUID();
     this.hostSocket = null;
-    this.players = []; // {id, name, color, score, socketId, connected}
+    this.players = [];  // {id, name, color, score, socketId, connected, avatar}
+    this.audience = []; // {id, name, socketId, connected, audience: true}
     this.game = null;
     this.gameId = null;
+    this.setup = null;  // {gameId, values} while the game's settings are being chosen
+    this.last = null;   // {gameId, values} of the last game started, for "Play again"
     this.lastActive = Date.now();
     // QR code that opens the join page with this room's code already filled in
     this.qr = '';
@@ -71,10 +91,30 @@ class Room {
 
   get connectedPlayers() { return this.players.filter(p => p.connected); }
   get vip() { return this.connectedPlayers[0] || null; }
+  get connectedAudience() { return this.audience.filter(a => a.connected); }
   player(id) { return this.players.find(p => p.id === id); }
+  member(id) { return this.player(id) || this.audience.find(a => a.id === id); }
+  isVip(id) { return !!this.vip && this.vip.id === id; }
 
   publicPlayers() {
-    return this.players.map(p => ({ id: p.id, name: p.name, color: p.color, score: p.score, connected: p.connected }));
+    // Avatars are big, so they travel in their own 'avatars' event; this just says who has one.
+    return this.players.map(p => ({
+      id: p.id, name: p.name, color: p.color, score: p.score, connected: p.connected, avatar: !!p.avatar,
+    }));
+  }
+
+  gameList() {
+    return Object.entries(GAMES).map(([id, g]) => ({ id, name: g.title, icon: g.icon, desc: g.description, minPlayers: g.minPlayers }));
+  }
+
+  // Settings rows for the phone and TV: [{key, label, options:[{label, value, on}]}]
+  setupRows() {
+    const G = gameClass(this.setup.gameId);
+    return (G.settings || []).map(s => ({
+      key: s.key,
+      label: s.label,
+      options: s.options.map(o => ({ label: o.label, value: o.value, on: this.setup.values[s.key] === o.value })),
+    }));
   }
 
   hostView() {
@@ -83,25 +123,46 @@ class Room {
       joinUrl: JOIN_URL,
       qr: this.qr,
       players: this.publicPlayers(),
+      audienceCount: this.connectedAudience.length,
       vipId: this.vip && this.vip.id,
-      games: Object.entries(GAMES).map(([id, g]) => ({ id, name: g.title, icon: g.icon, desc: g.description, minPlayers: g.minPlayers })),
+      games: this.gameList(),
       gameId: this.gameId,
+      canPlayAgain: !!this.last,
     };
+    if (this.setup) {
+      const G = gameClass(this.setup.gameId);
+      view.setup = { gameId: this.setup.gameId, name: G.title, icon: G.icon, rows: this.setupRows() };
+    }
     if (this.game) view.game = this.game.hostView();
     return view;
   }
 
   playerView(p) {
-    const isVip = this.vip && this.vip.id === p.id;
+    const isVip = this.isVip(p.id);
     const view = {
       code: this.code,
-      me: { id: p.id, name: p.name, color: p.color, score: p.score },
+      me: { id: p.id, name: p.name, color: p.color, score: p.score, hasAvatar: !!p.avatar },
       isVip,
       gameId: this.gameId,
       timeLeft: this.game ? this.game.timeLeft() : 0,
     };
     if (this.game) {
       view.game = this.game.playerView(p.id);
+    } else if (this.setup && isVip) {
+      const G = gameClass(this.setup.gameId);
+      view.game = {
+        screen: 'settings',
+        title: `${G.icon || ''} ${G.title}`,
+        text: 'Choose the settings, then start.',
+        action: 'setSetting',
+        rows: this.setupRows(),
+        buttons: [
+          { label: '← Back', action: 'cancelSetup' },
+          { label: 'Start ▶', action: 'confirmSetup', primary: true },
+        ],
+      };
+    } else if (this.setup) {
+      view.game = { screen: 'msg', title: 'Get ready!', text: `${this.vip ? this.vip.name : 'The VIP'} is setting up ${gameClass(this.setup.gameId).title}...` };
     } else if (isVip) {
       view.game = {
         screen: 'choice',
@@ -120,11 +181,27 @@ class Room {
     return view;
   }
 
+  audienceView(a) {
+    const view = {
+      code: this.code,
+      me: { id: a.id, name: a.name, color: '#888888', score: null, audience: true },
+      isVip: false,
+      gameId: this.gameId,
+      timeLeft: this.game ? this.game.timeLeft() : 0,
+    };
+    view.game = (this.game && this.game.audienceView && this.game.audienceView(a.id))
+      || { screen: 'msg', title: 'You\'re in the audience', text: 'The room is full, but you can watch the TV. In some games you get to vote too!' };
+    return view;
+  }
+
   broadcast() {
     this.lastActive = Date.now();
     if (this.hostSocket) io.to(this.hostSocket).emit('state', this.hostView());
     for (const p of this.players) {
       if (p.socketId) io.to(p.socketId).emit('state', this.playerView(p));
+    }
+    for (const a of this.audience) {
+      if (a.socketId) io.to(a.socketId).emit('state', this.audienceView(a));
     }
   }
 
@@ -133,13 +210,43 @@ class Room {
     if (this.hostSocket) io.to(this.hostSocket).emit(event, data);
   }
 
-  startGame(id) {
-    const G = Object.hasOwn(GAMES, id) && GAMES[id]; // hasOwn: ignore "toString" etc.
+  // All avatars at once (the TV caches them; sent on connect and whenever one changes)
+  sendAvatars() {
+    const map = {};
+    for (const p of this.players) if (p.avatar) map[p.id] = p.avatar;
+    this.toHost('avatars', map);
+  }
+
+  // Picking a game: games with settings go to a setup screen first.
+  chooseGame(id) {
+    const G = gameClass(id);
+    if (!G || this.game || this.connectedPlayers.length < G.minPlayers) return;
+    if (G.settings && G.settings.length) {
+      const prev = this.last && this.last.gameId === id ? this.last.values : {};
+      this.setup = { gameId: id, values: cleanSettings(G, prev) };
+      this.broadcast();
+    } else {
+      this.startGame(id, {});
+    }
+  }
+
+  setSetting({ key, value } = {}) {
+    if (!this.setup) return;
+    const s = (gameClass(this.setup.gameId).settings || []).find(x => x.key === key);
+    if (s && s.options.some(o => o.value === value)) this.setup.values[key] = value;
+    this.broadcast();
+  }
+
+  startGame(id, values) {
+    const G = gameClass(id);
     if (!G || this.game) return;
     if (this.connectedPlayers.length < G.minPlayers) return;
+    const settings = cleanSettings(G, values);
+    this.setup = null;
+    this.last = { gameId: id, values: settings };
     for (const p of this.players) p.score = 0;
     this.gameId = id;
-    this.game = new G(this);
+    this.game = new G(this, settings);
     this.game.start();
     this.broadcast();
   }
@@ -148,13 +255,37 @@ class Room {
     if (this.game) this.game.destroy();
     this.game = null;
     this.gameId = null;
+    this.setup = null;
     this.broadcast();
+  }
+
+  // Same game, same settings, scores reset.
+  playAgain() {
+    if (!this.last) return;
+    const { gameId, values } = this.last;
+    if (this.game) this.game.destroy();
+    this.game = null;
+    this.gameId = null;
+    this.startGame(gameId, values);
+    if (!this.game) this.broadcast(); // not enough players any more: show the lobby
+  }
+
+  // Lobby/after-game commands shared by the VIP's phone and the TV. Returns true if handled.
+  roomAction(type, value) {
+    if (type === 'startGame' && !this.game && !this.setup) this.chooseGame(value);
+    else if (type === 'setSetting' && this.setup) this.setSetting(value);
+    else if (type === 'confirmSetup' && this.setup) this.startGame(this.setup.gameId, this.setup.values);
+    else if (type === 'cancelSetup' && this.setup) { this.setup = null; this.broadcast(); }
+    else if (type === 'afterGame' && this.game && this.game.phase === 'over') {
+      if (value === 'again') this.playAgain(); else this.endGame();
+    } else return false;
+    return true;
   }
 }
 
 io.on('connection', (socket) => {
   let room = null;
-  let player = null;
+  let player = null; // a player or an audience member
   let isHost = false;
 
   // Every handler goes through this: a malformed message or a bug inside a game
@@ -173,8 +304,9 @@ io.on('connection', (socket) => {
   }
 
   // ---------- Host screen ----------
-  on('host:create', (reclaimCode, cb) => {
-    let r = typeof reclaimCode === 'string' && rooms.get(reclaimCode);
+  on('host:create', ({ code, key }, cb) => {
+    let r = typeof code === 'string' && rooms.get(code);
+    if (r && r.hostKey !== key) r = null; // wrong or missing key: make a fresh room instead
     if (!r) {
       r = new Room(makeCode());
       rooms.set(r.code, r);
@@ -182,33 +314,39 @@ io.on('connection', (socket) => {
     r.hostSocket = socket.id;
     room = r;
     isHost = true;
-    cb({ code: r.code });
+    cb({ code: r.code, key: r.hostKey });
     r.broadcast();
+    r.sendAvatars();
+    if (r.game && r.game.syncHost) r.game.syncHost(); // e.g. redraw the picture in progress
   });
 
   on('host:action', (data) => {
     if (!isHost || !room) return;
-    if (data.type === 'startGame') room.startGame(data.value);
-    else if (data.type === 'endGame') room.endGame();
-    else if (data.type === 'kick') {
-      room.players = room.players.filter(p => p.id !== data.value || p.connected);
-      room.broadcast();
-    } else if (room.game) {
+    if (data.type === 'endGame') room.endGame();
+    else if (data.type === 'playAgain') room.playAgain();
+    else if (room.roomAction(data.type, data.value)) { /* handled */ }
+    else if (room.game) {
       room.game.onHostAction(data);
       room.broadcast();
     }
   });
 
   // ---------- Phones ----------
+  function release() {
+    // This socket was already someone: mark them gone so they don't linger as a
+    // "connected" ghost nobody controls.
+    if (!player || player.socketId !== socket.id) return;
+    player.connected = false;
+    player.socketId = null;
+    player.leftAt = Date.now();
+    if (!player.audience && room.game && room.game.onPlayerLeave) room.game.onPlayerLeave(player.id);
+  }
+
   function attach(r, p) {
-    // This socket was already someone else: release that player so they don't
-    // linger as a "connected" ghost nobody controls.
-    if (player && player !== p && player.socketId === socket.id) {
-      player.connected = false;
-      player.socketId = null;
-      player.leftAt = Date.now();
-      if (room.game && room.game.onPlayerLeave) room.game.onPlayerLeave(player.id);
-      if (room !== r) room.broadcast();
+    if (player && player !== p) {
+      const old = room;
+      release();
+      if (old !== r) old.broadcast();
     }
     room = r;
     player = p;
@@ -217,27 +355,44 @@ io.on('connection', (socket) => {
     socket.join(r.code);
   }
 
-  on('join', ({ code, name }, cb) => {
+  function setAvatar(p, dataUrl) {
+    if (typeof dataUrl !== 'string' || dataUrl.length > MAX_AVATAR) return false;
+    if (!/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/]+=*$/.test(dataUrl)) return false;
+    p.avatar = dataUrl;
+    return true;
+  }
+
+  on('join', ({ code, name, avatar }, cb) => {
     code = String(code || '').trim().toUpperCase();
     name = String(name || '').trim().slice(0, 14);
     const r = rooms.get(code);
     if (!r) return cb({ error: 'No room with that code.' });
     if (!name) return cb({ error: 'Please enter a name.' });
     // Rejoining under your old name must work even when the room is full.
-    const taken = r.players.find(p => p.name.toLowerCase() === name.toLowerCase());
+    const taken = [...r.players, ...r.audience].find(p => p.name.toLowerCase() === name.toLowerCase());
     if (taken) {
       if (taken.connected) return cb({ error: 'That name is taken.' });
       // same name, disconnected: treat as rejoin
       attach(r, taken);
-      cb({ ok: true, playerId: taken.id, code: r.code });
+      cb({ ok: true, playerId: taken.id, code: r.code, audience: !!taken.audience });
       return r.broadcast();
     }
     if (r.players.length >= MAX_PLAYERS) {
       // Make room by dropping whoever has been disconnected the longest, if anyone.
       const gone = r.players.filter(p => !p.connected).sort((a, b) => a.leftAt - b.leftAt)[0];
-      if (!gone) return cb({ error: 'Room is full.' });
-      r.players = r.players.filter(p => p !== gone);
-      if (r.game && r.game.onPlayerLeave) r.game.onPlayerLeave(gone.id);
+      if (gone) {
+        r.players = r.players.filter(p => p !== gone);
+        if (r.game && r.game.onPlayerLeave) r.game.onPlayerLeave(gone.id);
+      } else {
+        // Still full: join the audience instead.
+        if (r.connectedAudience.length >= MAX_AUDIENCE) return cb({ error: 'Room is full.' });
+        r.audience = r.audience.filter(a => a.connected); // forget audience members who left
+        const a = { id: crypto.randomUUID(), name, socketId: null, connected: true, audience: true };
+        r.audience.push(a);
+        attach(r, a);
+        cb({ ok: true, playerId: a.id, code: r.code, audience: true });
+        return r.broadcast();
+      }
     }
     const used = new Set(r.players.map(p => p.color));
     const p = {
@@ -247,27 +402,43 @@ io.on('connection', (socket) => {
       score: 0,
       socketId: null,
       connected: true,
+      avatar: null,
     };
+    // A phone that drew an avatar before brings it along to new rooms.
+    const hadAvatar = avatar && setAvatar(p, avatar);
     r.players.push(p);
     attach(r, p);
     cb({ ok: true, playerId: p.id, code: r.code });
     if (r.game && r.game.onPlayerJoin) r.game.onPlayerJoin(p.id);
     r.broadcast();
+    if (hadAvatar) r.sendAvatars();
   });
 
   on('rejoin', ({ code, playerId }, cb) => {
     const r = rooms.get(String(code || '').toUpperCase());
-    const p = r && r.player(playerId);
+    const p = r && r.member(playerId);
     if (!p) return cb({ error: 'gone' });
     attach(r, p);
-    cb({ ok: true, playerId: p.id, code: r.code });
+    cb({ ok: true, playerId: p.id, code: r.code, audience: !!p.audience });
     r.broadcast();
+  });
+
+  on('avatar', (dataUrl) => {
+    if (!room || !player || player.audience) return;
+    if (setAvatar(player, dataUrl)) {
+      room.sendAvatars();
+      room.broadcast();
+    }
   });
 
   on('leave', () => {
     if (!room || !player) return;
-    room.players = room.players.filter(p => p.id !== player.id);
-    if (room.game && room.game.onPlayerLeave) room.game.onPlayerLeave(player.id);
+    if (player.audience) {
+      room.audience = room.audience.filter(a => a.id !== player.id);
+    } else {
+      room.players = room.players.filter(p => p.id !== player.id);
+      if (room.game && room.game.onPlayerLeave) room.game.onPlayerLeave(player.id);
+    }
     room.broadcast();
     room = null;
     player = null;
@@ -275,22 +446,19 @@ io.on('connection', (socket) => {
 
   on('action', (data) => {
     if (!room || !player) return;
-    if (!room.game) {
-      if (data.type === 'startGame' && room.vip && room.vip.id === player.id) room.startGame(data.value);
+    if (player.audience) {
+      if (room.game && room.game.onAudienceAction) room.game.onAudienceAction(player.id, data);
       return;
     }
-    if (data.type === 'backToLobby' && room.vip && room.vip.id === player.id) return room.endGame();
-    room.game.onAction(player.id, data);
+    if (room.isVip(player.id) && room.roomAction(data.type, data.value)) return;
+    if (room.game) room.game.onAction(player.id, data);
   });
 
   on('disconnect', () => {
     if (!room) return;
     if (isHost && room.hostSocket === socket.id) room.hostSocket = null;
     if (player && player.socketId === socket.id) {
-      player.connected = false;
-      player.socketId = null;
-      player.leftAt = Date.now();
-      if (room.game && room.game.onPlayerLeave) room.game.onPlayerLeave(player.id);
+      release();
       room.broadcast();
     }
   });

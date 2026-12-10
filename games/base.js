@@ -6,6 +6,12 @@
 //   playerView(playerId)     - object describing what that phone should show
 //   onAction(playerId, data) - a phone sent {type, value}
 //   onHostAction(data)       - the host screen sent {type, value}
+// Optional:
+//   onPlayerLeave(playerId)  - a player disconnected or left
+//   syncHost()               - the TV (re)connected; resend anything it keeps locally
+//   audienceView(id), onAudienceAction(id, data) - let the audience take part
+//   static settings = [{key, label, default, options:[{label, value}]}]
+//     The VIP picks these before the game starts; read them with this.setting(key).
 // Call this.update() after changing state so every screen refreshes.
 //
 // Phone screens are generic (see public/phone.js):
@@ -16,9 +22,14 @@
 //   {screen:'draw', title, text}            (drawing canvas)
 //   {screen:'board', title, action, board}  (Jeopardy board)
 //   {screen:'role', title, secret, button, action, done}
+//   {screen:'multi', title, text, action, options:[{label, value, on, disabled}], buttons:[{label, action, value, primary}]}
+//   {screen:'settings', title, text, action, rows:[{key, label, options:[{label, value, on}]}], buttons:[...]}
+//   {screen:'wager', title, text, action, max}   (number picker for bets)
+//   {screen:'draw', submit: true, ...}           (draw, then send the picture with one button)
 class BaseGame {
-  constructor(room) {
+  constructor(room, settings = {}) {
     this.room = room;
+    this.settings = settings;
     this.timer = null;
     this.deadline = 0;
     this.phase = 'start';
@@ -45,6 +56,13 @@ class BaseGame {
     this.timer = null;
     this.deadline = 0;
   }
+  // A setting the VIP chose (falls back to the default declared in static settings)
+  setting(key) {
+    if (this.settings[key] !== undefined) return this.settings[key];
+    const s = (this.constructor.settings || []).find(x => x.key === key);
+    return s ? s.default : undefined;
+  }
+
   timeLeft() {
     return this.deadline ? Math.max(0, this.deadline - Date.now()) : 0;
   }
@@ -60,7 +78,7 @@ class BaseGame {
   // ---- game over ----
   finish() {
     this.phase = 'over';
-    this.setTimer(20, () => this.room.endGame());
+    this.setTimer(30, () => this.room.endGame());
   }
   ranking() {
     return [...this.players].sort((a, b) => b.score - a.score);
@@ -75,8 +93,8 @@ class BaseGame {
       text: place ? `You finished #${place} with ${this.room.player(id).score} points.` : '',
     };
     if (isVip) {
-      view.action = 'backToLobby';
-      view.options = [{ label: 'Back to lobby', value: 1 }];
+      view.action = 'afterGame';
+      view.options = [{ label: '🔁 Play again', value: 'again' }, { label: 'Back to lobby', value: 'lobby' }];
     }
     return view;
   }

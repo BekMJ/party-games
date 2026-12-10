@@ -12,6 +12,7 @@ if (session && urlCode && session.code !== urlCode) {
 }
 let lastRenderKey = null;
 let lastScreenKey = null;
+let avatarResent = false;
 
 function send(type, value) {
   socket.emit('action', { type, value });
@@ -52,10 +53,13 @@ function showJoin(error) {
     const code = document.getElementById('code').value;
     const name = document.getElementById('name').value;
     localStorage.setItem('pg-name', name);
-    socket.emit('join', { code, name }, (res) => {
+    // Bring along the avatar this phone drew before, if any.
+    socket.emit('join', { code, name, avatar: localStorage.getItem(AVATAR_KEY) }, (res) => {
       if (res.error) return showJoin(res.error);
       session = { code: res.code, playerId: res.playerId };
       localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      // First time here: invite them to draw a face (they can skip).
+      if (!res.audience && !localStorage.getItem(AVATAR_KEY) && !localStorage.getItem('pg-avatar-skipped')) openAvatarEditor();
     });
   };
   document.getElementById('joinBtn').onclick = join;
@@ -72,6 +76,9 @@ pad.className = 'pad';
 const padCtx = pad.getContext('2d');
 clearCanvas(padCtx);
 let padKey = null, penColor = '#000000', penSize = 0.012, penDown = false, lastPt = null;
+// Draw & Guess streams every stroke to the TV live. Drawing Telephone doesn't: the
+// finished picture is sent once with the Done button.
+let padStreams = true;
 
 function padPos(e) {
   const r = pad.getBoundingClientRect();
@@ -81,7 +88,70 @@ function padPos(e) {
 function segment(a, b) {
   const s = [a[0], a[1], b[0], b[1], penColor, penSize];
   drawStroke(padCtx, s);
-  socket.emit('action', { type: 'stroke', value: s });
+  if (padStreams) socket.emit('action', { type: 'stroke', value: s });
+}
+
+// A canvas as a compact JPEG data URL (shrunk to `size` pixels square).
+function snapshot(canvas, size, quality = 0.75) {
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, size, size);
+  ctx.drawImage(canvas, 0, 0, size, size);
+  return c.toDataURL('image/jpeg', quality);
+}
+
+// ---------- avatar editor (an overlay outside #app, so state updates don't close it) ----------
+const AVATAR_KEY = 'pg-avatar';
+function openAvatarEditor() {
+  if (document.getElementById('avatarEditor')) return;
+  const wrap = document.createElement('div');
+  wrap.id = 'avatarEditor';
+  wrap.className = 'overlay';
+  wrap.innerHTML = `
+    <div class="overlaycard">
+      <h2>Draw your face!</h2>
+      <p class="muted">It shows next to your name on the TV.</p>
+      <div id="avSlot"></div>
+      <div class="tools">
+        ${['#000000', '#e63946', '#1d72e8', '#2a9d3f', '#f4c20d', '#8d5a2b', '#ff8fab', '#ffffff']
+          .map(c => `<button class="swatch" data-c="${c}" style="background:${c}"></button>`).join('')}
+      </div>
+      <div class="tools">
+        <button class="size" id="avClear">Clear</button>
+        <button class="size" id="avSkip">Skip</button>
+        <button class="big" id="avSave">Save</button>
+      </div>
+    </div>`;
+  document.body.appendChild(wrap);
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = 300;
+  cv.className = 'pad avatarpad';
+  const ctx = cv.getContext('2d');
+  clearCanvas(ctx);
+  const old = localStorage.getItem(AVATAR_KEY);
+  if (old) { const img = new Image(); img.onload = () => ctx.drawImage(img, 0, 0, 300, 300); img.src = old; }
+  wrap.querySelector('#avSlot').appendChild(cv);
+  let color = '#000000', down = false, last = null;
+  const pos = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
+  cv.onpointerdown = (e) => { e.preventDefault(); cv.setPointerCapture(e.pointerId); down = true; last = pos(e); drawStroke(ctx, [...last, ...last, color, 0.03]); };
+  cv.onpointermove = (e) => { if (!down) return; const p = pos(e); drawStroke(ctx, [...last, ...p, color, 0.03]); last = p; };
+  cv.onpointerup = cv.onpointercancel = () => { down = false; };
+  wrap.querySelectorAll('.swatch').forEach(b => b.onclick = () => {
+    color = b.dataset.c;
+    wrap.querySelectorAll('.swatch').forEach(x => x.classList.toggle('on', x === b));
+  });
+  wrap.querySelector('.swatch').classList.add('on');
+  wrap.querySelector('#avClear').onclick = () => clearCanvas(ctx);
+  wrap.querySelector('#avSkip').onclick = () => { localStorage.setItem('pg-avatar-skipped', '1'); wrap.remove(); };
+  wrap.querySelector('#avSave').onclick = () => {
+    const url = snapshot(cv, 160, 0.8);
+    localStorage.setItem(AVATAR_KEY, url);
+    socket.emit('avatar', url);
+    wrap.remove();
+    lastRenderKey = null; // redraw the header with the new face
+  };
 }
 pad.addEventListener('pointerdown', (e) => {
   e.preventDefault();
@@ -113,14 +183,21 @@ function render(s) {
   const keepText = oldInput && oldInput.dataset.key === g.key ? oldInput.value : '';
   const hadFocus = oldInput && document.activeElement === oldInput;
 
+  const myFace = localStorage.getItem(AVATAR_KEY);
   app.innerHTML = `
     <header style="--c:${s.me.color}">
-      <span class="dot"></span><b>${esc(s.me.name)}</b>${s.isVip ? ' <span class="vip">VIP</span>' : ''}
-      <span class="score">${s.me.score} pts</span>
+      ${s.me.audience ? '<span>👀</span>'
+        : `<button class="facebtn" id="face" title="Draw your face">${myFace ? `<img src="${esc(myFace)}" alt="">` : '<span class="dot"></span>'}</button>`}
+      <b>${esc(s.me.name)}</b>${s.isVip ? ' <span class="vip">VIP</span>' : ''}
+      <span class="score">${s.me.audience ? 'Audience' : `${s.me.score} pts`}</span>
       <span class="timer hidden"></span>
       <button id="leave" class="link">Leave</button>
     </header>
     <main class="screen" id="screen"></main>`;
+  const faceBtn = document.getElementById('face');
+  if (faceBtn) faceBtn.onclick = openAvatarEditor;
+  // This room lost our avatar (e.g. the server restarted)? Send the saved one again.
+  if (!s.me.audience && myFace && s.me.hasAvatar === false && !avatarResent) { avatarResent = true; socket.emit('avatar', myFace); }
   document.getElementById('leave').onclick = () => {
     if (!confirm('Leave this game?')) return;
     socket.emit('leave');
@@ -213,6 +290,8 @@ const SCREENS = {
     el.innerHTML = `
       <h2>${esc(g.title)}</h2>
       ${g.grid ? `<div class="lgrid">${g.grid.map(row => row.map(c => `<div>${esc(c)}</div>`).join('')).join('')}</div>` : ''}
+      ${'image' in g ? (g.image ? `<img class="guessimg" src="${esc(g.image)}" alt="">`
+        : '<p class="muted">They ran out of time, so there\'s no drawing. Make something up!</p>') : ''}
       ${g.text ? `<div class="${g.mono ? 'hint' : 'text'}">${esc(g.text)}</div>` : ''}
       <form id="tf" class="textform">
         <input id="guess" data-key="${esc(g.key)}" placeholder="${esc(g.placeholder || '')}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
@@ -309,9 +388,17 @@ const SCREENS = {
       <div class="tools">
         ${sizes.map(([l, v]) => `<button class="size ${v === penSize ? 'on' : ''}" data-s="${v}">${l}</button>`).join('')}
         <button class="size" id="clearPad">Clear</button>
-      </div>`;
+      </div>
+      ${g.submit ? `<button class="big" id="padDone">${esc(g.button || 'Done')}</button>` : ''}`;
+    padStreams = !g.submit;
     if (g.key !== padKey) { padKey = g.key; clearCanvas(padCtx); }
     document.getElementById('padSlot').appendChild(pad);
+    if (g.submit) {
+      document.getElementById('padDone').onclick = (e) => {
+        e.target.disabled = true;
+        send(g.action, snapshot(pad, 400, 0.7)); // ~20-40 KB
+      };
+    }
     el.querySelectorAll('.swatch').forEach(b => b.onclick = () => {
       penColor = b.dataset.c;
       el.querySelectorAll('.swatch').forEach(x => x.classList.toggle('on', x === b));
@@ -320,6 +407,54 @@ const SCREENS = {
       penSize = Number(b.dataset.s);
       el.querySelectorAll('[data-s]').forEach(x => x.classList.toggle('on', x === b));
     });
-    document.getElementById('clearPad').onclick = () => { clearCanvas(padCtx); send('clear'); };
+    document.getElementById('clearPad').onclick = () => { clearCanvas(padCtx); if (padStreams) send('clear'); };
+  },
+
+  // Game settings: one row of choices per setting, plus Back / Start.
+  settings(el, g) {
+    el.innerHTML = `
+      <h2>${esc(g.title)}</h2>
+      ${g.text ? `<p class="text">${esc(g.text)}</p>` : ''}
+      ${g.rows.map((r, ri) => `<div class="setrow"><span>${esc(r.label)}</span>
+        <div class="seg">${r.options.map((o, oi) => `<button class="opt ${o.on ? 'on' : ''}" data-r="${ri}" data-o="${oi}">${esc(o.label)}</button>`).join('')}</div></div>`).join('')}
+      <div class="multibar">
+        ${(g.buttons || []).map((b, i) => `<button class="${b.primary ? 'big' : 'size'}" data-b="${i}">${esc(b.label)}</button>`).join('')}
+      </div>`;
+    el.querySelectorAll('[data-r]').forEach(btn => {
+      btn.onclick = () => {
+        const row = g.rows[btn.dataset.r];
+        send(g.action, { key: row.key, value: row.options[btn.dataset.o].value });
+      };
+    });
+    el.querySelectorAll('[data-b]').forEach(btn => {
+      btn.onclick = () => { btn.disabled = true; send(g.buttons[btn.dataset.b].action); };
+    });
+  },
+
+  // Pick a bet from 0 to max with a slider and quick buttons.
+  wager(el, g) {
+    const max = Math.max(0, g.max);
+    el.innerHTML = `
+      <h2>${esc(g.title)}</h2>
+      ${g.text ? `<p class="text">${esc(g.text)}</p>` : ''}
+      <div class="wagerval">$<span id="wv">${Math.min(g.start || 0, max)}</span></div>
+      <input type="range" id="wr" min="0" max="${max}" step="1" value="${Math.min(g.start || 0, max)}">
+      <div class="tools">
+        <button class="size" data-f="0">$0</button>
+        <button class="size" data-f="0.5">Half</button>
+        <button class="size" data-f="1">All in</button>
+      </div>
+      <button class="big" id="wsend">Lock in bet</button>`;
+    const range = document.getElementById('wr');
+    const out = document.getElementById('wv');
+    range.oninput = () => { out.textContent = range.value; };
+    el.querySelectorAll('[data-f]').forEach(b => b.onclick = () => {
+      range.value = Math.round(max * Number(b.dataset.f));
+      out.textContent = range.value;
+    });
+    document.getElementById('wsend').onclick = (e) => {
+      e.target.disabled = true;
+      send(g.action, Number(range.value));
+    };
   },
 };

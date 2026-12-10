@@ -5,8 +5,6 @@ const { BaseGame } = require('./base');
 const dict = require('./dictionary');
 
 const SIZE = 4;
-const ROUNDS = 2;
-const ROUND_SECONDS = 90;
 // Letter weights (roughly English frequency). "q" always comes as "qu".
 const WEIGHTS = { e: 12, a: 9, i: 8, o: 8, t: 9, n: 7, s: 7, r: 7, h: 4, l: 5, d: 4, u: 4, c: 3, m: 3, p: 3,
   g: 3, b: 2, f: 2, y: 2, w: 2, k: 1, v: 1, x: 0.5, z: 0.5, j: 0.5, q: 0.5 };
@@ -62,6 +60,10 @@ class WordGrid extends BaseGame {
   static icon = '🔠';
   static description = 'Find words in a grid of letters. Only words nobody else found score!';
   static minPlayers = 1;
+  static settings = [
+    { key: 'rounds', label: 'Rounds', default: 2, options: [{ label: '1', value: 1 }, { label: '2', value: 2 }, { label: '3', value: 3 }] },
+    { key: 'seconds', label: 'Round time', default: 90, options: [{ label: '60s', value: 60 }, { label: '90s', value: 90 }, { label: '120s', value: 120 }] },
+  ];
 
   start() {
     this.round = 0;
@@ -70,7 +72,7 @@ class WordGrid extends BaseGame {
 
   nextRound() {
     this.round++;
-    if (this.round > ROUNDS) return this.finish();
+    if (this.round > this.setting('rounds')) return this.finish();
     // try a few grids and keep the one with the most words
     let best = null;
     for (let i = 0; i < 25; i++) {
@@ -85,7 +87,7 @@ class WordGrid extends BaseGame {
     this.feedback = new Map();
     this.results = null;
     this.phase = 'play';
-    this.setTimer(ROUND_SECONDS, () => this.score());
+    this.setTimer(this.setting('seconds'), () => this.score());
   }
 
   rows() {
@@ -138,7 +140,7 @@ class WordGrid extends BaseGame {
       phase: this.phase,
       timeLeft: this.timeLeft(),
       round: this.round,
-      rounds: ROUNDS,
+      rounds: this.setting('rounds'),
       grid: this.cells ? this.rows() : [],
       counts: this.found ? [...this.found].map(([id, l]) => ({ name: this.name(id), n: l.length })) : [],
       results: this.results,

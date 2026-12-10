@@ -85,6 +85,11 @@ const Sound = (() => {
       case 'jeopardy':
         if (g.phase === 'setup') { if (g.selectedCount !== pg.selectedCount) play('blip'); }
         else if (entered('board') && pg.phase === 'setup') play('reveal');
+        else if (entered('ddWager') || entered('finalWager')) play('sting');
+        else if (entered('ddAnswer') || entered('finalAnswer')) play('clue');
+        else if (entered('finalReveal')) play('reveal');
+        else if (entered('reveal') && g.result && g.result.dd) play(g.result.winner ? 'correct' : 'wrong');
+        else if (g.final && pg.final && (g.final.wagered > pg.final.wagered || g.final.answered > pg.final.answered)) play('blip');
         else if (entered('clue')) play(pg.phase === 'answer' ? 'wrong' : 'clue');
         else if (entered('answer')) play('buzz');
         else if (entered('reveal')) play(g.result && g.result.winner ? 'correct' : 'wrong');
@@ -119,7 +124,8 @@ const Sound = (() => {
   // ---------- countdown ticks in the last 5 seconds ----------
   // Only while players are racing the clock, not on results or game-over screens.
   const TICK_PHASES = {
-    jeopardy: ['clue', 'answer'], drawing: ['drawing'], imposter: ['vote', 'guess'],
+    jeopardy: ['clue', 'answer', 'ddAnswer', 'finalAnswer'], drawing: ['drawing'], imposter: ['vote', 'guess'],
+    bluff: ['write', 'vote'], telephone: ['write', 'draw'],
     wordgrid: ['play'], wordbuilder: ['play'], deepcut: ['answer'],
   };
   let lastSecond = null;

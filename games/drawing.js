@@ -1,11 +1,10 @@
-// Draw & Guess: each player takes one turn drawing on their phone. The drawing
+// Draw & Guess: each player takes a turn drawing on their phone. The drawing
 // shows up live on the TV, and everyone else types guesses on their phones.
 // Faster guesses score more; the drawer earns points for each correct guess.
 // Words live in content/drawing-words.json.
 const { BaseGame, shuffle } = require('./base');
 const WORDS = require('../content/drawing-words.json');
 
-const DRAW_SECONDS = 80;
 const norm = (s) => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
 
 class Drawing extends BaseGame {
@@ -13,9 +12,17 @@ class Drawing extends BaseGame {
   static icon = '🎨';
   static description = 'One player draws on their phone, everyone else races to guess.';
   static minPlayers = 2;
+  static settings = [
+    { key: 'seconds', label: 'Drawing time', default: 80, options: [{ label: '60s', value: 60 }, { label: '80s', value: 80 }, { label: '100s', value: 100 }] },
+    { key: 'turns', label: 'Turns each', default: 1, options: [{ label: '1', value: 1 }, { label: '2', value: 2 }, { label: '3', value: 3 }] },
+  ];
+
+  get drawSeconds() { return this.setting('seconds'); }
 
   start() {
-    this.order = shuffle(this.connectedIds);
+    // Everyone draws once per lap, in a fresh random order each lap.
+    const ids = this.connectedIds;
+    this.order = Array.from({ length: this.setting('turns') }, () => shuffle(ids)).flat();
     this.turn = -1;
     this.usedWords = new Set();
     this.nextTurn();
@@ -30,6 +37,7 @@ class Drawing extends BaseGame {
     this.strokes = [];
     this.feed = [];
     this.guessed = new Map(); // playerId -> points
+    if (WORDS.length - this.usedWords.size < 3) this.usedWords.clear(); // long game: allow repeats
     this.options = shuffle(WORDS.filter(w => !this.usedWords.has(w))).slice(0, 3);
     this.phase = 'choose';
     this.room.toHost('clear');
@@ -45,7 +53,7 @@ class Drawing extends BaseGame {
     this.word = word;
     this.usedWords.add(word);
     this.phase = 'drawing';
-    this.setTimer(DRAW_SECONDS, () => this.endTurn());
+    this.setTimer(this.drawSeconds, () => this.endTurn());
   }
 
   endTurn() {
@@ -89,7 +97,7 @@ class Drawing extends BaseGame {
       const text = String(value || '').trim().slice(0, 40);
       if (!text) return;
       if (norm(text) === norm(this.word)) {
-        const pts = 50 + Math.round(100 * this.timeLeft() / (DRAW_SECONDS * 1000));
+        const pts = 50 + Math.round(100 * this.timeLeft() / (this.drawSeconds * 1000));
         this.guessed.set(id, pts);
         this.addScore(id, pts);
         this.addScore(this.drawer, 50);
@@ -112,6 +120,16 @@ class Drawing extends BaseGame {
     }
   }
 
+  // The TV keeps the picture itself, fed by live 'stroke' events. It only needs the
+  // whole thing again after it (re)connects, instead of inside every state update.
+  syncHost() {
+    this.room.toHost('strokes', { turn: this.turn, strokes: this.strokes || [] });
+  }
+
+  onHostAction({ type }) {
+    if (type === 'syncStrokes') this.syncHost(); // the TV noticed it's missing strokes
+  }
+
   hostView() {
     return {
       type: 'drawing',
@@ -122,7 +140,7 @@ class Drawing extends BaseGame {
       hint: this.hint(),
       word: this.phase === 'reveal' ? this.word : null,
       feed: this.feed,
-      strokes: this.strokes,
+      strokeCount: this.strokes ? this.strokes.length : 0,
       guessedCount: this.guessed ? this.guessed.size : 0,
       guesserCount: this.guessers().length,
     };

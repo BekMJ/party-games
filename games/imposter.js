@@ -5,13 +5,15 @@
 const { BaseGame, shuffle, pick } = require('./base');
 const DATA = require('../content/imposter-words.json');
 
-const ROUNDS = 3;
 
 class Imposter extends BaseGame {
   static title = 'Imposter';
   static icon = '🕵️';
   static description = 'Everyone knows the secret word... except the imposter. Give clues, then vote!';
   static minPlayers = 3;
+  static settings = [
+    { key: 'rounds', label: 'Rounds', default: 3, options: [{ label: '2', value: 2 }, { label: '3', value: 3 }, { label: '4', value: 4 }, { label: '5', value: 5 }] },
+  ];
 
   start() {
     this.round = 0;
@@ -21,7 +23,7 @@ class Imposter extends BaseGame {
   nextRound() {
     this.round++;
     const ids = this.connectedIds;
-    if (this.round > ROUNDS || ids.length < 3) return this.finish();
+    if (this.round > this.setting('rounds') || ids.length < 3) return this.finish();
     this.participants = ids;
     this.imposter = pick(ids);
     const cat = pick(DATA.categories);
@@ -32,6 +34,7 @@ class Imposter extends BaseGame {
     if (this.order[0] === this.imposter) this.order.push(this.order.shift()); // imposter never goes first
     this.ready = new Set();
     this.votes = new Map();
+    this.audienceVotes = new Map(); // audience member id -> suspect (just for fun, no points)
     this.voteCounts = null;
     this.result = null;
     this.phase = 'clues';
@@ -110,6 +113,32 @@ class Imposter extends BaseGame {
     else if (this.phase === 'guess' && id === this.imposter) this.resolveGuess(null);
   }
 
+  // ---- audience: they vote along, and the TV shows who they suspected ----
+  audienceView() {
+    if (this.phase !== 'vote') return null; // default "you're in the audience" screen
+    return {
+      screen: 'choice', key: 'aud' + this.round, title: 'Audience vote: who is the imposter?',
+      text: 'Just for fun: the TV shows what the audience thinks.', action: 'vote',
+      options: this.participants.map(p => ({ label: this.name(p), value: p })),
+    };
+  }
+
+  onAudienceAction(id, { type, value }) {
+    if (type === 'vote' && this.phase === 'vote' && this.participants.includes(value)) {
+      this.audienceVotes.set(id, value);
+      this.update();
+    }
+  }
+
+  // The audience's favorite suspect: {name, votes, total} or null
+  audienceSuspect() {
+    if (!this.audienceVotes || !this.audienceVotes.size) return null;
+    const counts = new Map();
+    for (const v of this.audienceVotes.values()) counts.set(v, (counts.get(v) || 0) + 1);
+    const [id, votes] = [...counts].sort((a, b) => b[1] - a[1])[0];
+    return { name: this.name(id), votes, total: this.audienceVotes.size, right: id === this.imposter };
+  }
+
   onHostAction({ type }) {
     if (type === 'forceVote' && this.phase === 'clues') this.startVote();
     else if (type === 'next' && this.phase === 'reveal') this.nextRound();
@@ -130,13 +159,15 @@ class Imposter extends BaseGame {
       phase: this.phase,
       timeLeft: this.timeLeft(),
       round: this.round,
-      rounds: ROUNDS,
+      rounds: this.setting('rounds'),
       category: this.category,
       order: (this.order || []).map(id => this.name(id)),
       readyCount: this.ready ? this.ready.size : 0,
       votedCount: this.votes ? this.votes.size : 0,
       total: this.participants ? this.active().length : 0,
       voteCounts: showSecret ? this.voteCounts : null,
+      audienceSuspect: showSecret ? this.audienceSuspect() : null,
+      audienceVoted: this.audienceVotes ? this.audienceVotes.size : 0,
       imposter: showSecret ? this.name(this.imposter) : null,
       word: this.phase === 'reveal' ? this.word : null,
       outcome: this.phase === 'reveal' ? this.outcomeText() : null,
@@ -152,7 +183,7 @@ class Imposter extends BaseGame {
         return {
           screen: 'role',
           key: 'role' + this.round,
-          title: `Round ${this.round} of ${ROUNDS}`,
+          title: `Round ${this.round} of ${this.setting('rounds')}`,
           secret: isImp ? 'You are the IMPOSTER' : this.word,
           secretSub: isImp ? `Category: ${this.category}. Blend in!` : `Category: ${this.category}`,
           imposter: isImp,
@@ -178,7 +209,7 @@ class Imposter extends BaseGame {
       case 'reveal': {
         const view = { screen: 'msg', title: `The word was "${this.word}"`, text: this.outcomeText() };
         if (this.room.vip && this.room.vip.id === id) {
-          return { ...view, screen: 'choice', action: 'next', options: [{ label: this.round >= ROUNDS ? 'See results' : 'Next round', value: 1 }] };
+          return { ...view, screen: 'choice', action: 'next', options: [{ label: this.round >= this.setting('rounds') ? 'See results' : 'Next round', value: 1 }] };
         }
         return view;
       }

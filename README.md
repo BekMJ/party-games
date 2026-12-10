@@ -3,8 +3,10 @@
 Party games played on a shared TV or laptop screen, with phones as the controllers.
 
 ## Games
-- **Jeopardy**: the VIP picks up to 5 of 20 categories, and every game draws fresh clues for them. One player picks a clue on their phone, everyone races to buzz in, and whoever buzzes first answers from 4 choices. (1+ players)
+- **Jeopardy**: the VIP picks up to 5 of 20 categories, and every game draws fresh clues for them. One player picks a clue on their phone, everyone races to buzz in, and whoever buzzes first answers from 4 choices. Daily Doubles hide behind some clues (only the picker plays, after a bet), and Final Jeopardy ends the game with secret bets. (1+ players)
 - **Draw & Guess**: players take turns drawing a word on their phone. The drawing shows live on the TV, and everyone else types guesses. (2+ players)
+- **Bluff**: the TV shows a strange but true fact with a blank. Everyone writes a fake answer, then votes for the one they think is real. Score for finding the truth and for every player your fake fools. (2+ players)
+- **Drawing Telephone**: everyone draws a phrase, the next player guesses the drawing, the next draws that guess, and so on. The TV then replays every chain, and players ❤️ their favorite moments. (3+ players)
 - **Imposter**: everyone gets the secret word except the imposter. Players take turns saying one-word clues out loud, then vote. (3+ players)
 - **Word Grid**: find words by chaining touching letters in a 4×4 grid. Only words nobody else found score. (1+ players)
 - **Word Builder**: everyone gets the same 7 letter tiles and has 60 seconds to build the highest-scoring word. Using all 7 earns +50. (1+ players)
@@ -20,11 +22,18 @@ Party games played on a shared TV or laptop screen, with phones as the controlle
 3. On the computer connected to the TV, open **http://localhost:3000/host**.
 4. On each phone (on the **same Wi-Fi**), open the address shown on the TV (for example `http://192.168.1.20:3000`) and type the 4-letter room code.
 
-The first player to join is the **VIP** and picks games from their phone. You can also click a game on the TV screen.
+The first player to join is the **VIP** and picks games from their phone. You can also click a game on the TV screen. Most games have **settings** (rounds, timers) that the VIP or the TV picks before starting, and **Play again** at the end replays the same game with the same settings.
+
+When players join for the first time, they can **draw their own face**, which shows next to their name on the TV (tap the face in the top corner to redraw it). Up to 12 people play. Anyone who joins after that is in the **audience**: they can vote along in Imposter and Bluff.
+
+Jeopardy remembers which clues were played in `data/jeopardy-seen.json`, so clues don't repeat even after a restart. Delete that file to start over.
 
 The TV plays sound effects (buzz-ins, right and wrong answers, a countdown in the last 5 seconds). Browsers block sound until the page is clicked, so click **Click to turn on sound** in the bottom-left corner of the TV screen once. Click it again to mute.
 
 If phones can't connect, Windows Firewall is probably blocking it. When Windows asks, allow Node.js on **Private networks**.
+
+## Tests
+Run `npm test` to check the game rules, the content files and the server.
 
 ## Put it on your home screen
 The controller can sit on a phone's home screen like an app, with an icon, opening full-screen with no browser bars:
@@ -36,9 +45,12 @@ The icon points at this computer's address (for example `192.168.1.20:3000`). If
 To change the icon, edit `public/icons/icon.svg` and `tools/make-icons.js`, then run `node tools/make-icons.js`.
 
 ## Making it yours
-- **Jeopardy questions:** `content/jeopardy/`, one file per category. Each clue has a difficulty `level` from 1 ($200) to 5 ($1000), a question `q`, the right answer `a`, and 3 `wrong` answers. Each game draws one clue per level from every chosen category, avoiding clues the room has already seen, so the more clues a level has, the longer it stays fresh. To add a category, copy any file in that folder, give it a new file name, and change `"name"`.
+- **Jeopardy questions:** `content/jeopardy/`, one file per category. Each clue has a difficulty `level` from 1 ($200) to 5 ($1000), a question `q`, the right answer `a`, and 3 `wrong` answers. Each game draws one clue per level from every chosen category, avoiding clues that were already played, so the more clues a level has, the longer it stays fresh. To add a category, copy any file in that folder, give it a new file name, and change `"name"`.
 - **Drawing words:** `content/drawing-words.json`
 - **Imposter words:** `content/imposter-words.json` (each category needs at least 6 words)
+- **Final Jeopardy:** `content/final-jeopardy.json` (category, question, answer, 3 wrong answers)
+- **Bluff facts:** `content/bluff.json`. Write `____` where the answer goes, and list other accepted spellings of the real answer in `alts`.
+- **Telephone phrases:** `content/telephone-prompts.json`
 - **Deep Cut prompts:** `content/deepcut.json`. List each prompt's answers from most common to most obscure, because answers later in the list score more. Separate other accepted spellings with `|`.
 - **Add a new game:** copy one of the files in `games/` and add it to the `GAMES` list at the top of `server.js`. The comment at the top of `games/base.js` lists the phone screen types you can use.
 
