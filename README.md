@@ -36,6 +36,16 @@ The TV plays sound effects (buzz-ins, right and wrong answers, a countdown in th
 
 If phones can't connect, Windows Firewall is probably blocking it. When Windows asks, allow Node.js on **Private networks**.
 
+## Desktop app (Windows)
+
+`PartyGames.exe` is the whole game in one file: double-click it and the TV screen opens full screen. Phones on the same Wi-Fi scan the QR code to join. No Node.js needed.
+
+- **First launch:** Windows may say "Windows protected your PC" because the app isn't code-signed. Click **More info → Run anyway**. When the firewall asks, tick **Private networks** and click **Allow**, or phones can't connect.
+- **Keys:** F11 toggles full screen, Esc leaves it, Alt+F4 quits.
+- The first start takes up to half a minute while it unpacks; later starts are faster.
+
+To build it yourself: `npm install`, then `npm run dist`. The file appears in `dist/`. `npm run app` runs the desktop app without building.
+
 ## Play online (Render)
 
 Host it on the web so anyone can play with no install and phones can join from any network:

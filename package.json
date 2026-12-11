@@ -2,9 +2,11 @@
   "name": "party-games",
   "version": "1.0.0",
   "description": "Phone-as-controller party games: Jeopardy, Draw & Guess, Imposter, Bluff, Drawing Telephone and more",
-  "main": "server.js",
+  "main": "electron/main.js",
   "scripts": {
     "start": "node server.js",
+    "app": "electron .",
+    "dist": "electron-builder --win portable",
     "test": "node --test test/"
   },
   "engines": {
@@ -15,5 +17,32 @@
     "express": "^4.21.0",
     "qrcode": "^1.5.4",
     "socket.io": "^4.8.0"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "author": "Bilguunzaya Mijiddorj",
+  "build": {
+    "appId": "com.bekmj.partygames",
+    "productName": "Party Games",
+    "files": [
+      "server.js",
+      "games/**",
+      "content/**",
+      "public/**",
+      "electron/**",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "portable",
+      "icon": "public/icons/icon-512.png"
+    },
+    "portable": {
+      "artifactName": "PartyGames.exe"
+    }
   }
 }

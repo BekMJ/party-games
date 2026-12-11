@@ -20,13 +20,15 @@ socket.on('state', render);
 // Browsers only allow full screen after a click or key press, so the first one
 // switches it on (play.cmd opens the page in kiosk mode, already full screen).
 // F toggles it. The mouse pointer hides after a few seconds without moving.
+// In the desktop app the window itself is full screen (F11 / Esc), so this is skipped.
+const DESKTOP_APP = /Electron/.test(navigator.userAgent);
 function goFullscreen() {
   if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
     document.documentElement.requestFullscreen().catch(() => {});
   }
 }
 let fullscreenTried = false;
-['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, (e) => {
+if (!DESKTOP_APP) ['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, (e) => {
   if (e.type === 'keydown' && (e.key === 'f' || e.key === 'F') && !e.target.closest('input, textarea')) {
     if (document.fullscreenElement) document.exitFullscreen(); else goFullscreen();
     fullscreenTried = true;

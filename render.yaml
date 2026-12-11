@@ -3,7 +3,7 @@ services:
     name: party-games
     runtime: node
     plan: free
-    buildCommand: npm ci
+    buildCommand: npm ci --omit=dev
     startCommand: npm start
     healthCheckPath: /host
     autoDeploy: true
