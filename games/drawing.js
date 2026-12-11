@@ -12,6 +12,12 @@ class Drawing extends BaseGame {
   static icon = '🎨';
   static description = 'One player draws on their phone, everyone else races to guess.';
   static minPlayers = 2;
+  // Shown before the first game for anyone who hasn't played it yet
+  static howTo = [
+    "Each turn, one player picks a word and draws it on their phone.",
+    "The drawing shows up live on the TV. Everyone else types guesses.",
+    "Faster guesses score more, and the drawer scores for every correct guess.",
+  ];
   static settings = [
     { key: 'seconds', label: 'Drawing time', default: 80, options: [{ label: '60s', value: 60 }, { label: '80s', value: 80 }, { label: '100s', value: 100 }] },
     { key: 'turns', label: 'Turns each', default: 1, options: [{ label: '1', value: 1 }, { label: '2', value: 2 }, { label: '3', value: 3 }] },

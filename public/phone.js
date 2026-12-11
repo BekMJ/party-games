@@ -11,6 +11,7 @@ if (session && urlCode && session.code !== urlCode) {
   localStorage.removeItem(SESSION_KEY);
 }
 let lastRenderKey = null;
+let tileState = { key: null }; // Word Builder picks, kept across re-renders
 let lastScreenKey = null;
 let avatarResent = false;
 
@@ -20,9 +21,16 @@ function send(type, value) {
 }
 
 // ---------- connect / join ----------
+// Games whose "How to play" this phone has seen, so it isn't shown again.
+const TUTORIALS_KEY = 'pg-tutorials';
+const seenTutorials = () => { try { return JSON.parse(localStorage.getItem(TUTORIALS_KEY)) || []; } catch { return []; } };
+function markTutorialSeen(gameId) {
+  const list = seenTutorials();
+  if (!list.includes(gameId)) localStorage.setItem(TUTORIALS_KEY, JSON.stringify([...list, gameId]));
+}
 socket.on('connect', () => {
   if (session) {
-    socket.emit('rejoin', session, (res) => {
+    socket.emit('rejoin', { ...session, tutorials: seenTutorials() }, (res) => {
       if (res.error) { forget(); showJoin(); }
     });
   } else {
@@ -49,13 +57,17 @@ function showJoin(error) {
       <button id="joinBtn" class="big">Join</button>
       <p class="error">${esc(error || '')}</p>
     </div>`;
+  let joining = false;
   const join = () => {
+    if (joining) return; // double tap / Enter + tap: only send one join
+    joining = true;
+    document.getElementById('joinBtn').disabled = true;
     const code = document.getElementById('code').value;
     const name = document.getElementById('name').value;
     localStorage.setItem('pg-name', name);
     // Bring along the avatar this phone drew before, if any.
-    socket.emit('join', { code, name, avatar: localStorage.getItem(AVATAR_KEY) }, (res) => {
-      if (res.error) return showJoin(res.error);
+    socket.emit('join', { code, name, avatar: localStorage.getItem(AVATAR_KEY), tutorials: seenTutorials() }, (res) => {
+      if (res.error) return session ? null : showJoin(res.error);
       session = { code: res.code, playerId: res.playerId };
       localStorage.setItem(SESSION_KEY, JSON.stringify(session));
       // First time here: invite them to draw a face (they can skip).
@@ -174,9 +186,11 @@ pad.addEventListener('pointermove', (e) => {
 function render(s) {
   setTimer(s.timeLeft);
   const g = s.game;
-  const key = JSON.stringify([s.me, s.isVip, g]);
+  const key = JSON.stringify([s.me, s.isVip, g, s.vipControls]);
   if (key === lastRenderKey) return; // nothing changed (except the timer)
   lastRenderKey = key;
+  if (g.screen !== 'draw') padKey = null; // next drawing starts on a blank pad
+  if (g.screen !== 'tiles') tileState = { key: null };
 
   // keep whatever the player was typing
   const oldInput = document.getElementById('guess');
@@ -193,7 +207,14 @@ function render(s) {
       <span class="timer hidden"></span>
       <button id="leave" class="link">Leave</button>
     </header>
-    <main class="screen" id="screen"></main>`;
+    <main class="screen" id="screen"></main>
+    ${s.vipControls ? `<nav class="vipbar"><span class="vip">VIP</span>${s.vipControls.map((c, i) =>
+      `<button class="${c.type === 'endGame' ? 'link' : 'size primary'}" data-i="${i}">${esc(c.label)}</button>`).join('')}</nav>` : ''}`;
+  // VIP controls: the same buttons the TV has, so nobody has to walk over to the PC.
+  app.querySelectorAll('.vipbar button').forEach(b => {
+    const c = s.vipControls[b.dataset.i];
+    b.onclick = () => { if (!c.confirm || confirm(c.confirm)) { b.disabled = true; send('hostControl', c.type); } };
+  });
   const faceBtn = document.getElementById('face');
   if (faceBtn) faceBtn.onclick = openAvatarEditor;
   // This room lost our avatar (e.g. the server restarted)? Send the saved one again.
@@ -249,6 +270,19 @@ const SCREENS = {
   // Several toggles (the server tracks which are on) plus action buttons below.
   // {screen:'multi', title, text, action, options:[{label, value, on, disabled}],
   //  buttons:[{label, action, value, primary}]}
+  // "How to play": numbered steps, then Got it / Start now.
+  tutorial(el, g) {
+    markTutorialSeen(g.gameId);
+    el.innerHTML = `
+      <h2>${esc(g.title)}</h2>
+      <ol class="howto">${g.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
+      ${g.text ? `<p class="muted">${esc(g.text)}</p>` : ''}
+      <div class="multibar">${(g.buttons || []).map((b, i) => `<button class="${b.primary ? 'big' : 'size'}" data-b="${i}">${esc(b.label)}</button>`).join('')}</div>`;
+    el.querySelectorAll('[data-b]').forEach(btn => {
+      btn.onclick = () => { btn.disabled = true; send(g.buttons[btn.dataset.b].action); };
+    });
+  },
+
   multi(el, g) {
     el.innerHTML = `
       <h2>${esc(g.title)}</h2>
@@ -312,8 +346,9 @@ const SCREENS = {
 
   // Letter tiles: tap tiles to spell a word, then submit.
   tiles(el, g) {
-    let order = g.tiles.map((_, i) => i); // display order (can be shuffled)
-    let picked = [];                      // indexes into g.tiles, in spelling order
+    if (tileState.key !== g.key) tileState = { key: g.key, order: g.tiles.map((_, i) => i), picked: [] };
+    const order = tileState.order;  // display order (can be shuffled)
+    const picked = tileState.picked; // indexes into g.tiles, in spelling order
     const draw = () => {
       el.innerHTML = `
         <h2>${esc(g.title)}</h2>
@@ -332,11 +367,11 @@ const SCREENS = {
         <p class="muted">${esc(g.best)}</p>`;
       el.querySelectorAll('.track .tile').forEach(b => { b.onclick = () => { picked.push(Number(b.dataset.i)); draw(); }; });
       document.getElementById('tBack').onclick = () => { picked.pop(); draw(); };
-      document.getElementById('tClear').onclick = () => { picked = []; draw(); };
+      document.getElementById('tClear').onclick = () => { picked.length = 0; draw(); };
       document.getElementById('tShuffle').onclick = () => { order.sort(() => Math.random() - 0.5); draw(); };
       document.getElementById('tSubmit').onclick = () => {
         send(g.action, picked.map(i => g.tiles[i].l).join(''));
-        picked = [];
+        picked.length = 0;
         draw();
       };
     };

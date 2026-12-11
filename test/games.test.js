@@ -96,7 +96,12 @@ test.describe('Jeopardy', () => {
       assert.strictEqual(g.phase, 'ddWager', 'only the picker can bet');
       g.onAction('Ann', { type: 'wager', value: 99999 });
       assert.strictEqual(g.wager, 1000, 'capped at $1000 when your score is lower');
-      g.onAction('Ann', { type: 'answer', value: g.current.choices.indexOf(g.current.a) });
+      g.onAction('Ann', { type: 'answer', value: 'something' });
+      assert.strictEqual(g.phase, 'ddJudge');
+      assert.strictEqual(g.judging.judge, 'Ben', 'Ann is the VIP and answering, so Ben judges');
+      g.onAction('Ann', { type: 'judge', value: 'right' });
+      assert.strictEqual(g.phase, 'ddJudge', 'you cannot judge your own answer when someone else can');
+      g.onAction('Ben', { type: 'judge', value: 'right' });
       assert.strictEqual(room.player('Ann').score, 1000);
     });
   });
@@ -113,13 +118,58 @@ test.describe('Jeopardy', () => {
       g.onAction('Ben', { type: 'wager', value: 500 });
       assert.strictEqual(g.final.wagers.get('Ben'), 0, 'negative score means a $0 bet');
       assert.strictEqual(g.phase, 'finalAnswer');
-      const right = g.final.choices.indexOf(g.finalClue.a);
-      g.onAction('Ann', { type: 'answer', value: right });
-      g.onAction('Ben', { type: 'answer', value: (right + 1) % 4 });
+      g.onAction('Ann', { type: 'answer', value: g.finalClue.a });   // pre-ticked as right
+      g.onAction('Ben', { type: 'answer', value: 'no idea' });
+      assert.strictEqual(g.phase, 'finalJudge');
+      assert.strictEqual(g.final.judge, 'Ann');
+      assert.strictEqual(g.final.marks.get('Ann'), true);
+      assert.strictEqual(g.final.marks.get('Ben'), false);
+      g.onAction('Ben', { type: 'finalJudged' });
+      assert.strictEqual(g.phase, 'finalJudge', 'only the judge finishes judging');
+      g.onAction('Ann', { type: 'finalJudged' });
       assert.strictEqual(g.phase, 'finalReveal');
       assert.strictEqual(room.player('Ann').score, 1800);
       assert.strictEqual(room.player('Ben').score, -400);
     });
+  });
+
+  test('typed answers: the VIP judges, wrong reopens the clue and locks out the judge', () => {
+    withGame(Jeopardy, ['Ann', 'Ben', 'Cat'], { dailyDoubles: 0 }, (g, room) => {
+      g.onAction('Ann', { type: 'startBoard' });
+      g.choose(0, 1); // $400
+      assert.strictEqual(g.phase, 'clue');
+      assert.ok(!('choices' in g.hostView().clue), 'no multiple choice any more');
+      g.onAction('Ben', { type: 'buzz' });
+      assert.strictEqual(g.playerView('Ben').screen, 'text');
+      g.onAction('Ben', { type: 'answer', value: 'pancakes' });
+      assert.strictEqual(g.phase, 'judge');
+      assert.strictEqual(g.judging.judge, 'Ann');
+      assert.ok(g.playerView('Ann').text.includes(g.current.a), 'the judge sees the correct answer');
+      assert.ok(!JSON.stringify(g.hostView()).includes(JSON.stringify(g.current.a)), 'the TV does not');
+      g.onAction('Cat', { type: 'judge', value: 'right' });
+      assert.strictEqual(g.phase, 'judge', 'only the judge decides');
+      g.onAction('Ann', { type: 'judge', value: 'wrong' });
+      assert.strictEqual(room.player('Ben').score, -400);
+      assert.strictEqual(g.phase, 'clue', 'others can still buzz');
+      assert.ok(g.locked.has('Ann') && g.locked.has('Ben') && !g.locked.has('Cat'));
+      g.onAction('Cat', { type: 'buzz' });
+      g.onAction('Cat', { type: 'answer', value: g.current.a });
+      assert.strictEqual(g.judging.suggest, true);
+      g.onAction('Ann', { type: 'judge', value: 'right' });
+      assert.strictEqual(room.player('Cat').score, 400);
+      assert.strictEqual(g.phase, 'reveal');
+      assert.strictEqual(g.picker, 'Cat');
+    });
+  });
+
+  test('the spelling match forgives small differences', () => {
+    const ok = Jeopardy.looksRight;
+    assert.ok(ok('What is the Sun?', 'The Sun'));
+    assert.ok(ok('sun', 'The Sun'));
+    assert.ok(ok('Leonardo da vinci', 'Leonardo da Vinci'));
+    assert.ok(ok('Leonardo da Vinchi', 'Leonardo da Vinci'));
+    assert.ok(!ok('Mars', 'Venus'));
+    assert.ok(!ok('', 'Venus'));
   });
 
   test('Final Jeopardy can be switched off', () => {

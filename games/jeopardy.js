@@ -1,10 +1,16 @@
 // Jeopardy: first the VIP (or the TV) picks up to 5 categories. Then the picker
-// chooses a clue on their phone, everyone races to BUZZ, and the buzzer picks the
-// answer from 4 choices. Right = +value, wrong = -value.
+// chooses a clue on their phone, everyone races to BUZZ, and the buzzer TYPES
+// their answer. A judge (the VIP, or the next player if the VIP is the one
+// answering) sees what they typed next to the correct answer and taps
+// Correct or Wrong. Right = +value, wrong = -value, and the clue opens up again
+// for everyone else. The judge has seen the answer, so they can't buzz in on it.
 //
 // Daily Doubles hide behind some of the harder clues: only the picker plays them,
 // after betting part of their score. Final Jeopardy ends the game: everyone bets
-// secretly on one last clue, then answers at the same time.
+// secretly on one last clue and types an answer; the judge ticks the right ones.
+//
+// If the judge doesn't decide in time, the game decides with a forgiving
+// spelling match (the judge's phone shows that suggestion too).
 //
 // Questions live in content/jeopardy/, one file per category. Each clue has a
 // difficulty "level" from 1 ($200) to 5 ($1000). Every game draws one random clue
@@ -17,6 +23,9 @@ const { BaseGame, shuffle, pick } = require('./base');
 
 const MAX_CATEGORIES = 5;
 const LEVELS = [1, 2, 3, 4, 5];
+const ANSWER_SECONDS = 25;       // to type an answer after buzzing in
+const JUDGE_SECONDS = 20;        // for the judge to decide (then the spelling match decides)
+const FINAL_JUDGE_SECONDS = 60;
 const CONTENT_DIR = path.join(__dirname, '..', 'content', 'jeopardy');
 const DATA_DIR = process.env.PG_DATA_DIR || path.join(__dirname, '..', 'data');
 const SEEN_FILE = path.join(DATA_DIR, 'jeopardy-seen.json');
@@ -55,11 +64,45 @@ function drawFresh(pool) {
   return cl;
 }
 
+// ---- "does this typed answer look right?" (only a suggestion for the judge) ----
+// "What is the Sun?", "sun" and "The Sun" all match "The Sun"; small typos are OK.
+const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
+  .replace(/^(what|who|where|when)\s+(is|are|was|were)\s+/, '')
+  .replace(/^(the|a|an)\s+/, '')
+  .replace(/[^a-z0-9]/g, '');
+function editDistance(a, b) {
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    prev = cur;
+  }
+  return prev[b.length];
+}
+function looksRight(typed, answer) {
+  const t = norm(typed);
+  const a = norm(answer);
+  if (!t || !a) return false;
+  if (t === a) return true;
+  if (a.length >= 4 && t.includes(a)) return true;                          // "planet venus"
+  if (a.length >= 5) return editDistance(t, a) <= (a.length >= 9 ? 2 : 1);  // small typos
+  return false;
+}
+
 class Jeopardy extends BaseGame {
   static title = 'Jeopardy';
   static icon = '❓';
-  static description = 'Pick your categories, buzz in first, answer on your phone.';
+  static description = 'Pick your categories, buzz in first, type your answer. A judge decides!';
   static minPlayers = 1;
+  // Shown before the first game for anyone who hasn't played it yet
+  static howTo = [
+    "The VIP picks the categories. Then one player picks a clue on their phone.",
+    "Everyone races to hit BUZZ. The first one in types their answer.",
+    "A judge (the VIP) sees the answer and taps Correct or Wrong. Right wins the money; wrong loses it and the others can buzz.",
+    "Watch out for Daily Doubles, and bet big in Final Jeopardy!",
+  ];
   static settings = [
     { key: 'buzzTime', label: 'Time to buzz in', default: 15, options: [{ label: '10s', value: 10 }, { label: '15s', value: 15 }, { label: '20s', value: 20 }] },
     { key: 'dailyDoubles', label: 'Daily Doubles', default: 1, options: [{ label: 'None', value: 0 }, { label: '1', value: 1 }, { label: '2', value: 2 }] },
@@ -112,6 +155,7 @@ class Jeopardy extends BaseGame {
     this.current = null;
     this.result = null;
     this.lastWrong = null;
+    this.judging = null;
     this.wager = 0;
     this.setTimer(30, () => this.autoPick()); // if the picker is slow, pick for them
   }
@@ -127,7 +171,7 @@ class Jeopardy extends BaseGame {
     const clue = cat && cat.clues[ri];
     if (!clue || clue.used) return;
     clue.used = true;
-    this.current = { category: cat.name, value: clue.value, q: clue.q, a: clue.a, choices: shuffle([clue.a, ...clue.wrong]), dd: clue.dd };
+    this.current = { category: cat.name, value: clue.value, q: clue.q, a: clue.a, dd: clue.dd };
     this.locked = new Set();
     if (clue.dd && this.room.player(this.picker)) return this.startDailyDouble();
     this.openBuzz();
@@ -136,24 +180,58 @@ class Jeopardy extends BaseGame {
   openBuzz() {
     this.phase = 'clue';
     this.buzzer = null;
+    this.judging = null;
     const canBuzz = this.connectedIds.filter(id => !this.locked.has(id));
     if (canBuzz.length === 0) return this.reveal(null);
     this.setTimer(this.locked.size ? 10 : this.setting('buzzTime'), () => this.reveal(null));
   }
 
-  wrong(id) {
+  // ---- judging ----
+  // Who decides whether `answererId` is right: the VIP, unless the VIP is the one
+  // answering, then the next player. Playing alone, you judge yourself.
+  judgeFor(answererId) {
+    const vip = this.room.vip;
+    if (vip && vip.id !== answererId) return vip.id;
+    return this.connectedIds.find(id => id !== answererId) || answererId;
+  }
+
+  // Someone typed an answer: hand it to the judge (an empty answer is simply wrong).
+  startJudging(kind, playerId, typed) {
+    typed = String(typed || '').trim().slice(0, 60);
+    if (!typed) return kind === 'dd' ? this.answerDd(false, '') : this.wrong(playerId, '');
+    const suggest = looksRight(typed, this.current.a);
+    this.judging = { kind, playerId, typed, suggest, judge: this.judgeFor(playerId) };
+    this.phase = kind === 'dd' ? 'ddJudge' : 'judge';
+    this.setTimer(JUDGE_SECONDS, () => this.judged(suggest));
+  }
+
+  judged(right) {
+    const j = this.judging;
+    if (!j) return;
+    if (j.kind === 'dd') return this.answerDd(right, j.typed);
+    if (right) {
+      this.addScore(j.playerId, this.current.value);
+      return this.reveal(j.playerId, j.typed);
+    }
+    // The judge has seen the correct answer now, so they sit this clue out.
+    if (j.judge !== j.playerId) this.locked.add(j.judge);
+    this.wrong(j.playerId, j.typed);
+  }
+
+  wrong(id, typed) {
     this.addScore(id, -this.current.value);
     this.locked.add(id);
-    this.lastWrong = this.name(id);
+    this.lastWrong = { name: this.name(id), typed };
     this.openBuzz();
   }
 
-  reveal(winnerId, value = this.current.value) {
+  reveal(winnerId, typed = null) {
     this.phase = 'reveal';
     this.buzzer = null;
-    this.result = { winner: winnerId ? this.name(winnerId) : null, answer: this.current.a, value };
+    this.judging = null;
+    this.result = { winner: winnerId ? this.name(winnerId) : null, answer: this.current.a, value: this.current.value, typed };
     if (winnerId) this.picker = winnerId;
-    this.setTimer(5, () => this.toBoard());
+    this.setTimer(6, () => this.toBoard());
   }
 
   // ---- Daily Double: the picker bets, then answers alone ----
@@ -171,32 +249,34 @@ class Jeopardy extends BaseGame {
   placeDdWager(amount) {
     this.wager = Math.max(0, Math.min(this.ddMax(), Math.round(Number(amount) || 0)));
     this.phase = 'ddAnswer';
-    this.setTimer(15, () => this.answerDd(null));
+    this.setTimer(ANSWER_SECONDS, () => this.answerDd(false, ''));
   }
 
-  answerDd(choice) {
-    const right = choice !== null && this.current.choices[choice] === this.current.a;
+  answerDd(right, typed) {
     this.addScore(this.picker, right ? this.wager : -this.wager);
     this.phase = 'reveal';
+    this.judging = null;
     this.result = {
       winner: right ? this.name(this.picker) : null,
       answer: this.current.a,
       value: this.wager,
       dd: true,
       loser: right ? null : this.name(this.picker),
+      typed,
     };
-    this.setTimer(6, () => this.toBoard());
+    this.setTimer(7, () => this.toBoard());
   }
 
-  // ---- Final Jeopardy: everyone bets secretly, then answers at once ----
+  // ---- Final Jeopardy: everyone bets secretly, types an answer, the judge ticks ----
   startFinal() {
     const players = this.connectedIds;
     if (!this.finalClue || !players.length) return this.finish();
     this.final = {
       players,            // who's playing it
       wagers: new Map(),  // id -> bet
-      answers: new Map(), // id -> choice index
-      choices: shuffle([this.finalClue.a, ...this.finalClue.wrong]),
+      answers: new Map(), // id -> typed answer
+      marks: new Map(),   // id -> judged right?
+      judge: null,
       results: null,
     };
     this.phase = 'finalWager';
@@ -214,17 +294,26 @@ class Jeopardy extends BaseGame {
 
   startFinalAnswer() {
     this.phase = 'finalAnswer';
-    this.setTimer(30, () => this.revealFinal());
+    this.setTimer(40, () => this.startFinalJudge());
+  }
+
+  startFinalJudge() {
+    const f = this.final;
+    if (!f.answers.size) return this.revealFinal();
+    for (const [id, typed] of f.answers) f.marks.set(id, looksRight(typed, this.finalClue.a)); // pre-ticked suggestions
+    f.judge = this.judgeFor(null);
+    this.phase = 'finalJudge';
+    this.setTimer(FINAL_JUDGE_SECONDS, () => this.revealFinal());
   }
 
   revealFinal() {
     const f = this.final;
     f.results = f.players.map(id => {
       const wager = f.wagers.get(id) || 0;
-      const choice = f.answers.get(id);
-      const right = choice !== undefined && f.choices[choice] === this.finalClue.a;
+      const typed = f.answers.get(id);
+      const right = typed !== undefined && f.marks.get(id) === true;
       this.addScore(id, right ? wager : -wager);
-      return { name: this.name(id), answer: choice === undefined ? '(no answer)' : f.choices[choice], right, wager };
+      return { name: this.name(id), answer: typed === undefined ? '(no answer)' : typed, right, wager };
     });
     this.phase = 'finalReveal';
     this.setTimer(15, () => this.finish());
@@ -246,8 +335,11 @@ class Jeopardy extends BaseGame {
     if (type === 'next' && this.phase === 'finalReveal') this.finish();
   }
 
+  hostControls() { return this.phase === 'finalReveal' ? [{ label: 'See final scores ▶', type: 'next' }] : []; }
+
   onAction(id, { type, value }) {
     const isVip = this.room.vip && this.room.vip.id === id;
+    const f = this.final;
     if (isVip && this.setupAction(type, value)) {
       // handled
     } else if (type === 'pick' && this.phase === 'board' && id === this.picker) {
@@ -256,26 +348,28 @@ class Jeopardy extends BaseGame {
     } else if (type === 'buzz' && this.phase === 'clue' && !this.locked.has(id)) {
       this.buzzer = id;
       this.phase = 'answer';
-      this.setTimer(10, () => this.wrong(id));
+      this.setTimer(ANSWER_SECONDS, () => this.wrong(id, ''));
     } else if (type === 'answer' && this.phase === 'answer' && id === this.buzzer) {
-      if (this.current.choices[value] === this.current.a) {
-        this.addScore(id, this.current.value);
-        this.reveal(id);
-      } else {
-        this.wrong(id);
-      }
+      this.startJudging('clue', id, value);
+    } else if (type === 'judge' && (this.phase === 'judge' || this.phase === 'ddJudge') && id === this.judging.judge) {
+      if (value !== 'right' && value !== 'wrong') return;
+      this.judged(value === 'right');
     } else if (type === 'wager' && this.phase === 'ddWager' && id === this.picker) {
       this.placeDdWager(value);
     } else if (type === 'answer' && this.phase === 'ddAnswer' && id === this.picker) {
-      this.answerDd(Number(value));
-    } else if (type === 'wager' && this.phase === 'finalWager' && this.final.players.includes(id) && !this.final.wagers.has(id)) {
-      this.final.wagers.set(id, Math.max(0, Math.min(this.finalMax(id), Math.round(Number(value) || 0))));
-      if (this.finalActive().every(p => this.final.wagers.has(p))) this.startFinalAnswer();
-    } else if (type === 'answer' && this.phase === 'finalAnswer' && this.final.players.includes(id) && !this.final.answers.has(id)) {
-      const i = Number(value);
-      if (!(i >= 0 && i < this.final.choices.length)) return;
-      this.final.answers.set(id, i);
-      if (this.finalActive().every(p => this.final.answers.has(p))) this.revealFinal();
+      this.startJudging('dd', id, value);
+    } else if (type === 'wager' && this.phase === 'finalWager' && f.players.includes(id) && !f.wagers.has(id)) {
+      f.wagers.set(id, Math.max(0, Math.min(this.finalMax(id), Math.round(Number(value) || 0))));
+      if (this.finalActive().every(p => f.wagers.has(p))) this.startFinalAnswer();
+    } else if (type === 'answer' && this.phase === 'finalAnswer' && f.players.includes(id) && !f.answers.has(id)) {
+      const typed = String(value || '').trim().slice(0, 60);
+      if (!typed) return;
+      f.answers.set(id, typed);
+      if (this.finalActive().every(p => f.answers.has(p))) this.startFinalJudge();
+    } else if (type === 'toggleFinal' && this.phase === 'finalJudge' && id === f.judge && f.answers.has(value)) {
+      f.marks.set(value, !f.marks.get(value));
+    } else if (type === 'finalJudged' && this.phase === 'finalJudge' && id === f.judge) {
+      this.revealFinal();
     } else {
       return;
     }
@@ -283,11 +377,21 @@ class Jeopardy extends BaseGame {
   }
 
   onPlayerLeave() {
-    // Don't make everyone wait for someone who left during Final Jeopardy.
+    // The judge left: someone else takes over.
+    if (this.judging) {
+      const j = this.room.player(this.judging.judge);
+      if (!j || !j.connected) this.judging.judge = this.judgeFor(this.judging.playerId);
+    }
     if (!this.final) return;
+    const f = this.final;
+    if (this.phase === 'finalJudge') {
+      const j = this.room.player(f.judge);
+      if (!j || !j.connected) f.judge = this.judgeFor(null);
+    }
+    // Don't make everyone wait for someone who left during Final Jeopardy.
     const active = this.finalActive();
-    if (this.phase === 'finalWager' && active.every(p => this.final.wagers.has(p))) this.startFinalAnswer();
-    else if (this.phase === 'finalAnswer' && active.every(p => this.final.answers.has(p))) this.revealFinal();
+    if (this.phase === 'finalWager' && active.every(p => f.wagers.has(p))) this.startFinalAnswer();
+    else if (this.phase === 'finalAnswer' && active.every(p => f.answers.has(p))) this.startFinalJudge();
   }
 
   // ---- views ----
@@ -305,7 +409,7 @@ class Jeopardy extends BaseGame {
   hostView() {
     const c = this.current;
     const f = this.final;
-    const showChoices = this.phase === 'answer' || this.phase === 'ddAnswer';
+    const j = this.judging;
     return {
       type: 'jeopardy',
       phase: this.phase,
@@ -320,17 +424,19 @@ class Jeopardy extends BaseGame {
         category: c.category,
         value: c.value,
         q: this.phase === 'ddWager' ? null : c.q, // hidden until the bet is in
-        choices: showChoices ? c.choices : null,
       },
       wager: this.wager,
       buzzer: this.buzzer && this.name(this.buzzer),
+      // What they typed and who's judging. The correct answer stays off the TV
+      // until the clue is over: after a wrong answer, others can still buzz in.
+      judging: j && { player: this.name(j.playerId), typed: j.typed, judge: this.name(j.judge) },
       lastWrong: this.lastWrong,
       result: this.result,
       final: f && {
         category: this.finalClue.category,
         q: this.phase === 'finalWager' ? null : this.finalClue.q,
-        choices: this.phase === 'finalAnswer' ? f.choices : null,
         answer: this.phase === 'finalReveal' ? this.finalClue.a : null,
+        judge: f.judge ? this.name(f.judge) : null,
         wagered: f.wagers.size,
         answered: f.answers.size,
         total: this.finalActive().length,
@@ -342,6 +448,7 @@ class Jeopardy extends BaseGame {
   playerView(id) {
     const c = this.current;
     const f = this.final;
+    const j = this.judging;
     const isPicker = id === this.picker;
     switch (this.phase) {
       case 'over':
@@ -369,16 +476,21 @@ class Jeopardy extends BaseGame {
         if (isPicker) return { screen: 'board', title: 'Your pick!', action: 'pick', board: this.publicBoard() };
         return { screen: 'msg', title: 'Look at the TV', text: `${this.name(this.picker)} is picking a clue...` };
       case 'clue':
-        if (this.locked.has(id)) return { screen: 'msg', title: 'Locked out', text: 'You already tried this one.' };
+        if (this.locked.has(id)) return { screen: 'msg', title: 'Sitting this one out', text: 'You already answered or judged this clue.' };
         return { screen: 'buzz', title: `${c.category} – $${c.value}`, text: c.q, action: 'buzz' };
       case 'answer':
         if (id === this.buzzer) {
           return {
-            screen: 'choice', title: 'Quick! Your answer:', text: c.q, action: 'answer',
-            options: c.choices.map((label, i) => ({ label, value: i })),
+            screen: 'text', key: 'ans' + c.q, title: 'Quick! Type your answer', text: c.q,
+            action: 'answer', placeholder: 'Your answer...',
           };
         }
-        return { screen: 'msg', title: `${this.name(this.buzzer)} buzzed in!`, text: 'Waiting for their answer...' };
+        return { screen: 'msg', title: `${this.name(this.buzzer)} buzzed in!`, text: 'They\'re typing their answer...' };
+      case 'judge':
+      case 'ddJudge':
+        if (id === j.judge) return this.judgeView(j);
+        if (id === j.playerId) return { screen: 'msg', title: 'Answer sent', text: `"${j.typed}" — waiting for ${this.name(j.judge)} to judge...` };
+        return { screen: 'msg', title: `${this.name(j.playerId)} said "${j.typed}"`, text: `${this.name(j.judge)} is judging...` };
       case 'ddWager':
         if (isPicker) {
           return {
@@ -391,8 +503,8 @@ class Jeopardy extends BaseGame {
       case 'ddAnswer':
         if (isPicker) {
           return {
-            screen: 'choice', title: `For $${this.wager}:`, text: c.q, action: 'answer',
-            options: c.choices.map((label, i) => ({ label, value: i })),
+            screen: 'text', key: 'dda' + c.q, title: `For $${this.wager}: type your answer`, text: c.q,
+            action: 'answer', placeholder: 'Your answer...',
           };
         }
         return { screen: 'msg', title: '🎯 Daily Double', text: `${this.name(this.picker)} bet $${this.wager}. Watch the TV!` };
@@ -413,11 +525,22 @@ class Jeopardy extends BaseGame {
         };
       case 'finalAnswer':
         if (!f.players.includes(id)) return { screen: 'msg', title: 'Final Jeopardy', text: 'Watch the TV!' };
-        if (f.answers.has(id)) return { screen: 'msg', title: 'Answer locked in', text: 'Waiting for the others...' };
+        if (f.answers.has(id)) return { screen: 'msg', title: 'Answer locked in', text: `"${f.answers.get(id)}" — waiting for the others...` };
         return {
-          screen: 'choice', title: '🏁 Final Jeopardy', text: this.finalClue.q, action: 'answer',
-          options: f.choices.map((label, i) => ({ label, value: i })),
+          screen: 'text', key: 'finalAns', title: '🏁 Final Jeopardy', text: this.finalClue.q,
+          action: 'answer', placeholder: 'Your answer...',
         };
+      case 'finalJudge':
+        if (id === f.judge) {
+          return {
+            screen: 'multi', title: 'You\'re the judge ⚖️',
+            text: `Correct answer: ${this.finalClue.a}. Tap everyone who got it right (✓ = right), then Done.`,
+            action: 'toggleFinal',
+            options: [...f.answers].map(([pid, typed]) => ({ label: `${this.name(pid)}: ${typed}`, value: pid, on: f.marks.get(pid) })),
+            buttons: [{ label: 'Done ✔', action: 'finalJudged', primary: true }],
+          };
+        }
+        return { screen: 'msg', title: 'Final Jeopardy', text: `${this.name(f.judge)} is checking the answers...` };
       case 'finalReveal': {
         const mine = f.results && f.results.find(r => r.name === this.name(id));
         return {
@@ -429,6 +552,23 @@ class Jeopardy extends BaseGame {
     }
     return { screen: 'msg', title: 'Jeopardy', text: '' };
   }
+
+  // The judge's phone: their answer next to the right one, and two big buttons.
+  judgeView(j) {
+    const self = j.judge === j.playerId;
+    return {
+      screen: 'choice', key: 'judge' + this.current.q + j.typed,
+      title: self ? 'Judge your own answer ⚖️' : `You're the judge ⚖️`,
+      text: `${self ? 'You' : this.name(j.playerId)} answered: "${j.typed}"  •  Correct answer: ${this.current.a}`
+        + (j.suggest ? '  •  Looks like a match.' : ''),
+      action: 'judge',
+      options: [
+        { label: '✅ Correct', value: 'right' },
+        { label: '❌ Wrong', value: 'wrong' },
+      ],
+    };
+  }
 }
 
+Jeopardy.looksRight = looksRight; // for the tests
 module.exports = Jeopardy;

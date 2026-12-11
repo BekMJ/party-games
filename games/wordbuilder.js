@@ -43,6 +43,12 @@ class WordBuilder extends BaseGame {
   static icon = '🧩';
   static description = 'Same 7 letter tiles for everyone. Build the highest-scoring word!';
   static minPlayers = 1;
+  // Shown before the first game for anyone who hasn't played it yet
+  static howTo = [
+    "Everyone gets the same 7 letter tiles.",
+    "Tap tiles to spell the highest-scoring word you can. Rare letters are worth more.",
+    "Use all 7 tiles for a 50-point bonus!",
+  ];
   static settings = [
     { key: 'rounds', label: 'Rounds', default: 3, options: [{ label: '2', value: 2 }, { label: '3', value: 3 }, { label: '4', value: 4 }, { label: '5', value: 5 }] },
     { key: 'seconds', label: 'Round time', default: 60, options: [{ label: '45s', value: 45 }, { label: '60s', value: 60 }, { label: '90s', value: 90 }] },
@@ -106,6 +112,8 @@ class WordBuilder extends BaseGame {
   onHostAction({ type }) {
     if (type === 'next' && this.phase === 'results') this.nextRound();
   }
+
+  hostControls() { return this.phase === 'results' ? [{ label: 'Next ▶', type: 'next' }] : []; }
 
   tileList() {
     return this.tiles.map(l => ({ l: l.toUpperCase(), v: VALUES[l] }));

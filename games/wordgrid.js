@@ -60,6 +60,12 @@ class WordGrid extends BaseGame {
   static icon = '🔠';
   static description = 'Find words in a grid of letters. Only words nobody else found score!';
   static minPlayers = 1;
+  // Shown before the first game for anyone who hasn't played it yet
+  static howTo = [
+    "Find words in the letter grid by joining letters that touch, diagonals included.",
+    "Words need 3 or more letters, and each square can only be used once per word.",
+    "Type your words on your phone. Only words nobody else found score, and longer words score more.",
+  ];
   static settings = [
     { key: 'rounds', label: 'Rounds', default: 2, options: [{ label: '1', value: 1 }, { label: '2', value: 2 }, { label: '3', value: 3 }] },
     { key: 'seconds', label: 'Round time', default: 90, options: [{ label: '60s', value: 60 }, { label: '90s', value: 90 }, { label: '120s', value: 120 }] },
@@ -133,6 +139,8 @@ class WordGrid extends BaseGame {
   onHostAction({ type }) {
     if (type === 'next' && this.phase === 'results') this.nextRound();
   }
+
+  hostControls() { return this.phase === 'results' ? [{ label: 'Next ▶', type: 'next' }] : []; }
 
   hostView() {
     return {

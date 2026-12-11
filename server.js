@@ -13,6 +13,7 @@ const PORT = process.env.PORT || 3000;
 const MAX_PLAYERS = 12;
 const MAX_AUDIENCE = 100;    // extra people who join a full room watch and vote along
 const MAX_AVATAR = 80000;    // characters in a drawn avatar's data URL (~60 KB)
+const TUTORIAL_SECONDS = 60; // a "How to play" screen starts the game by itself after this
 const COLORS = ['#ff595e', '#ffca3a', '#8ac926', '#1982c4', '#6a4c93', '#ff924c',
   '#52a675', '#4267ac', '#c5ca30', '#f15bb5', '#00bbf9', '#9b5de5'];
 
@@ -46,7 +47,10 @@ function lanAddress() {
   }
   return all.find(a => a.startsWith('192.168.')) || all.find(a => a.startsWith('10.')) || all[0] || 'localhost';
 }
-const JOIN_URL = `http://${lanAddress()}:${PORT}`;
+// Online (e.g. Render), phones join at the site's public address instead.
+// Render sets RENDER_EXTERNAL_URL itself; elsewhere set PUBLIC_URL.
+const PUBLIC_URL = (process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL || '').replace(/\/+$/, '');
+const JOIN_URL = PUBLIC_URL || `http://${lanAddress()}:${PORT}`;
 
 const rooms = new Map();
 
@@ -81,6 +85,7 @@ class Room {
     this.gameId = null;
     this.setup = null;  // {gameId, values} while the game's settings are being chosen
     this.last = null;   // {gameId, values} of the last game started, for "Play again"
+    this.tutorial = null; // {gameId, values, ready:Set, deadline, timer} while "How to play" is up
     this.lastActive = Date.now();
     // QR code that opens the join page with this room's code already filled in
     this.qr = '';
@@ -133,6 +138,12 @@ class Room {
       const G = gameClass(this.setup.gameId);
       view.setup = { gameId: this.setup.gameId, name: G.title, icon: G.icon, rows: this.setupRows() };
     }
+    if (this.tutorial) {
+      const t = this.tutorial;
+      const G = gameClass(t.gameId);
+      view.tutorial = { gameId: t.gameId, name: G.title, icon: G.icon, steps: G.howTo, ready: t.ready.size,
+        total: this.connectedPlayers.length, timeLeft: Math.max(0, t.deadline - Date.now()) };
+    }
     if (this.game) view.game = this.game.hostView();
     return view;
   }
@@ -144,10 +155,16 @@ class Room {
       me: { id: p.id, name: p.name, color: p.color, score: p.score, hasAvatar: !!p.avatar },
       isVip,
       gameId: this.gameId,
-      timeLeft: this.game ? this.game.timeLeft() : 0,
+      timeLeft: this.game ? this.game.timeLeft() : (this.tutorial ? Math.max(0, this.tutorial.deadline - Date.now()) : 0),
     };
-    if (this.game) {
+    if (this.tutorial) {
+      view.game = this.tutorialView(p.id, isVip);
+    } else if (this.game) {
       view.game = this.game.playerView(p.id);
+      // The VIP runs the show from their phone: the TV's buttons, plus End game.
+      if (isVip && this.game.phase !== 'over') {
+        view.vipControls = [...this.game.hostControls(), { label: 'End game', type: 'endGame', confirm: 'End this game for everyone?' }];
+      }
     } else if (this.setup && isVip) {
       const G = gameClass(this.setup.gameId);
       view.game = {
@@ -181,6 +198,21 @@ class Room {
     return view;
   }
 
+  // "How to play" on a phone: the steps, then Got it (and Start now for the VIP).
+  tutorialView(id, isVip) {
+    const t = this.tutorial;
+    const G = gameClass(t.gameId);
+    const ready = t.ready.has(id);
+    const buttons = [];
+    if (!ready && id) buttons.push({ label: 'Got it 👍', action: 'tutorialReady', primary: !isVip });
+    if (isVip) buttons.push({ label: 'Start now ▶', action: 'tutorialStart', primary: true });
+    return {
+      screen: 'tutorial', gameId: t.gameId, title: `How to play ${G.icon || ''} ${G.title}`,
+      steps: G.howTo, buttons,
+      text: ready ? `Waiting for the others (${t.ready.size}/${this.connectedPlayers.length} ready)...` : '',
+    };
+  }
+
   audienceView(a) {
     const view = {
       code: this.code,
@@ -189,7 +221,8 @@ class Room {
       gameId: this.gameId,
       timeLeft: this.game ? this.game.timeLeft() : 0,
     };
-    view.game = (this.game && this.game.audienceView && this.game.audienceView(a.id))
+    view.game = (this.tutorial && this.tutorialView(null, false))
+      || (this.game && this.game.audienceView && this.game.audienceView(a.id))
       || { screen: 'msg', title: 'You\'re in the audience', text: 'The room is full, but you can watch the TV. In some games you get to vote too!' };
     return view;
   }
@@ -220,7 +253,7 @@ class Room {
   // Picking a game: games with settings go to a setup screen first.
   chooseGame(id) {
     const G = gameClass(id);
-    if (!G || this.game || this.connectedPlayers.length < G.minPlayers) return;
+    if (!G || this.game || this.tutorial || this.connectedPlayers.length < G.minPlayers) return;
     if (G.settings && G.settings.length) {
       const prev = this.last && this.last.gameId === id ? this.last.values : {};
       this.setup = { gameId: id, values: cleanSettings(G, prev) };
@@ -237,12 +270,21 @@ class Room {
     this.broadcast();
   }
 
-  startGame(id, values) {
+  startGame(id, values, skipTutorial = false) {
     const G = gameClass(id);
-    if (!G || this.game) return;
+    if (!G || this.game || (this.tutorial && !skipTutorial)) return;
     if (this.connectedPlayers.length < G.minPlayers) return;
     const settings = cleanSettings(G, values);
     this.setup = null;
+    // Someone here has never played this game: show "How to play" first.
+    if (!skipTutorial && G.howTo && this.connectedPlayers.some(p => !p.tutorials.has(id))) {
+      this.tutorial = {
+        gameId: id, values: settings, ready: new Set(),
+        deadline: Date.now() + TUTORIAL_SECONDS * 1000,
+        timer: setTimeout(() => this.endTutorial(), TUTORIAL_SECONDS * 1000),
+      };
+      return this.broadcast();
+    }
     this.last = { gameId: id, values: settings };
     for (const p of this.players) p.score = 0;
     this.gameId = id;
@@ -251,7 +293,36 @@ class Room {
     this.broadcast();
   }
 
+  tutorialReady(id) {
+    if (!this.tutorial || !this.player(id)) return;
+    this.tutorial.ready.add(id);
+    if (this.connectedPlayers.every(p => this.tutorial.ready.has(p.id))) return this.endTutorial();
+    this.broadcast();
+  }
+
+  endTutorial() {
+    const t = this.tutorial;
+    if (!t) return;
+    clearTimeout(t.timer);
+    for (const p of this.connectedPlayers) p.tutorials.add(t.gameId);
+    this.tutorial = null;
+    this.startGame(t.gameId, t.values, true);
+    if (!this.game) this.broadcast(); // players left meanwhile: back to the lobby
+  }
+
+  // Whoever is still here is ready (someone who hadn't tapped Got it left): go.
+  checkTutorial() {
+    const here = this.connectedPlayers;
+    if (this.tutorial && here.length && here.every(p => this.tutorial.ready.has(p.id))) this.endTutorial();
+  }
+
+  cancelTutorial() {
+    if (this.tutorial) clearTimeout(this.tutorial.timer);
+    this.tutorial = null;
+  }
+
   endGame() {
+    this.cancelTutorial();
     if (this.game) this.game.destroy();
     this.game = null;
     this.gameId = null;
@@ -272,7 +343,8 @@ class Room {
 
   // Lobby/after-game commands shared by the VIP's phone and the TV. Returns true if handled.
   roomAction(type, value) {
-    if (type === 'startGame' && !this.game && !this.setup) this.chooseGame(value);
+    if (type === 'startGame' && !this.game && !this.setup && !this.tutorial) this.chooseGame(value);
+    else if (type === 'tutorialStart' && this.tutorial) this.endTutorial();
     else if (type === 'setSetting' && this.setup) this.setSetting(value);
     else if (type === 'confirmSetup' && this.setup) this.startGame(this.setup.gameId, this.setup.values);
     else if (type === 'cancelSetup' && this.setup) { this.setup = null; this.broadcast(); }
@@ -340,6 +412,7 @@ io.on('connection', (socket) => {
     player.socketId = null;
     player.leftAt = Date.now();
     if (!player.audience && room.game && room.game.onPlayerLeave) room.game.onPlayerLeave(player.id);
+    if (!player.audience) room.checkTutorial();
   }
 
   function attach(r, p) {
@@ -362,7 +435,10 @@ io.on('connection', (socket) => {
     return true;
   }
 
-  on('join', ({ code, name, avatar }, cb) => {
+  // Game ids whose "How to play" this phone has already seen (kept on the phone).
+  const seenList = (list) => new Set(Array.isArray(list) ? list.filter(x => typeof x === 'string' && gameClass(x)).slice(0, 50) : []);
+
+  on('join', ({ code, name, avatar, tutorials }, cb) => {
     code = String(code || '').trim().toUpperCase();
     name = String(name || '').trim().slice(0, 14);
     const r = rooms.get(code);
@@ -373,6 +449,7 @@ io.on('connection', (socket) => {
     if (taken) {
       if (taken.connected) return cb({ error: 'That name is taken.' });
       // same name, disconnected: treat as rejoin
+      if (!taken.audience) for (const g of seenList(tutorials)) taken.tutorials.add(g);
       attach(r, taken);
       cb({ ok: true, playerId: taken.id, code: r.code, audience: !!taken.audience });
       return r.broadcast();
@@ -403,6 +480,7 @@ io.on('connection', (socket) => {
       socketId: null,
       connected: true,
       avatar: null,
+      tutorials: seenList(tutorials),
     };
     // A phone that drew an avatar before brings it along to new rooms.
     const hadAvatar = avatar && setAvatar(p, avatar);
@@ -414,10 +492,11 @@ io.on('connection', (socket) => {
     if (hadAvatar) r.sendAvatars();
   });
 
-  on('rejoin', ({ code, playerId }, cb) => {
+  on('rejoin', ({ code, playerId, tutorials }, cb) => {
     const r = rooms.get(String(code || '').toUpperCase());
     const p = r && r.member(playerId);
     if (!p) return cb({ error: 'gone' });
+    if (!p.audience) for (const g of seenList(tutorials)) p.tutorials.add(g);
     attach(r, p);
     cb({ ok: true, playerId: p.id, code: r.code, audience: !!p.audience });
     r.broadcast();
@@ -438,6 +517,7 @@ io.on('connection', (socket) => {
     } else {
       room.players = room.players.filter(p => p.id !== player.id);
       if (room.game && room.game.onPlayerLeave) room.game.onPlayerLeave(player.id);
+      room.checkTutorial();
     }
     room.broadcast();
     room = null;
@@ -450,7 +530,16 @@ io.on('connection', (socket) => {
       if (room.game && room.game.onAudienceAction) room.game.onAudienceAction(player.id, data);
       return;
     }
+    if (data.type === 'tutorialReady') return room.tutorialReady(player.id);
     if (room.isVip(player.id) && room.roomAction(data.type, data.value)) return;
+    if (data.type === 'hostControl') {
+      // The VIP pressed one of the TV's buttons on their phone.
+      if (!room.isVip(player.id) || !room.game || !data.value) return;
+      if (data.value === 'endGame') return room.endGame();
+      if (!room.game.hostControls().some(c => c.type === data.value)) return;
+      room.game.onHostAction({ type: data.value });
+      return room.broadcast();
+    }
     if (room.game) room.game.onAction(player.id, data);
   });
 
@@ -470,6 +559,7 @@ setInterval(() => {
     const empty = !r.hostSocket && r.connectedPlayers.length === 0;
     if (empty && Date.now() - r.lastActive > 2 * 60 * 60 * 1000) {
       if (r.game) r.game.destroy();
+      r.cancelTutorial();
       rooms.delete(code);
     }
   }
@@ -477,7 +567,12 @@ setInterval(() => {
 
 server.listen(PORT, () => {
   console.log('\n  Party Games is running!\n');
-  console.log(`  TV / host screen:  http://localhost:${PORT}/host`);
-  console.log(`  Phones join at:    ${JOIN_URL}\n`);
-  console.log('  (Phones must be on the same Wi-Fi as this computer.)\n');
+  if (PUBLIC_URL) {
+    console.log(`  TV / host screen:  ${PUBLIC_URL}/host`);
+    console.log(`  Phones join at:    ${JOIN_URL}\n`);
+  } else {
+    console.log(`  TV / host screen:  http://localhost:${PORT}/host`);
+    console.log(`  Phones join at:    ${JOIN_URL}\n`);
+    console.log('  (Phones must be on the same Wi-Fi as this computer.)\n');
+  }
 });

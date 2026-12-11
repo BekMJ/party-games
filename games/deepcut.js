@@ -14,6 +14,12 @@ class DeepCut extends BaseGame {
   static icon = '🌊';
   static description = 'Give the rarest correct answer you can. Obvious answers score low!';
   static minPlayers = 1;
+  // Shown before the first game for anyone who hasn't played it yet
+  static howTo = [
+    "The TV shows a prompt, like \"Name a country\".",
+    "Type the rarest correct answer you can think of.",
+    "Obvious answers score low and obscure ones score high. An answer nobody else gave gets a bonus.",
+  ];
   static settings = [
     { key: 'questions', label: 'Questions', default: 7, options: [{ label: '5', value: 5 }, { label: '7', value: 7 }, { label: '10', value: 10 }] },
     { key: 'seconds', label: 'Answer time', default: 25, options: [{ label: '20s', value: 20 }, { label: '25s', value: 25 }, { label: '35s', value: 35 }] },
@@ -77,6 +83,8 @@ class DeepCut extends BaseGame {
   onHostAction({ type }) {
     if (type === 'next' && this.phase === 'results') this.nextPrompt();
   }
+
+  hostControls() { return this.phase === 'results' ? [{ label: 'Next ▶', type: 'next' }] : []; }
 
   hostView() {
     const list = this.prompt ? this.prompt.answers : [];

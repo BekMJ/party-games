@@ -16,6 +16,31 @@ socket.on('connect', () => {
 });
 socket.on('state', render);
 
+// ---------- full screen: this page is meant for the TV, not a browser window ----------
+// Browsers only allow full screen after a click or key press, so the first one
+// switches it on (play.cmd opens the page in kiosk mode, already full screen).
+// F toggles it. The mouse pointer hides after a few seconds without moving.
+function goFullscreen() {
+  if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+    document.documentElement.requestFullscreen().catch(() => {});
+  }
+}
+let fullscreenTried = false;
+['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, (e) => {
+  if (e.type === 'keydown' && (e.key === 'f' || e.key === 'F') && !e.target.closest('input, textarea')) {
+    if (document.fullscreenElement) document.exitFullscreen(); else goFullscreen();
+    fullscreenTried = true;
+    return;
+  }
+  if (!fullscreenTried) { fullscreenTried = true; goFullscreen(); }
+}));
+let cursorTimer = null;
+window.addEventListener('mousemove', () => {
+  document.body.classList.remove('nocursor');
+  clearTimeout(cursorTimer);
+  cursorTimer = setTimeout(() => document.body.classList.add('nocursor'), 3000);
+});
+
 function hostSend(type, value) {
   socket.emit('host:action', { type, value });
 }
@@ -60,12 +85,13 @@ const knownPlayers = new Set();
 function render(s) {
   const fresh = s !== lastState; // false when re-rendering for new avatars
   lastState = s;
-  setTimer(s.game ? s.game.timeLeft : 0);
+  setTimer(s.tutorial ? s.tutorial.timeLeft : s.game ? s.game.timeLeft : 0);
   if (fresh) Sound.onState(s); // sound.js: plays effects for whatever just changed
   const g = s.game;
   const key = g ? [s.gameId, g.phase, g.round, g.num, g.turn, g.step, g.clue && g.clue.q].join('|')
-    : s.setup ? 'setup' : 'lobby';
-  if (g) renderGame(s);
+    : s.tutorial ? 'tutorial' : s.setup ? 'setup' : 'lobby';
+  if (s.tutorial) renderTutorial(s);
+  else if (g) renderGame(s);
   else if (s.setup) renderSetup(s);
   else renderLobby(s);
   // play the entrance animation only when the screen actually changes
@@ -82,7 +108,7 @@ function render(s) {
 function face(p, cls = 'avatar') {
   return avatars[p.id]
     ? `<img class="${cls} drawn" src="${esc(avatars[p.id])}" alt="">`
-    : `<div class="${cls}">${esc(p.name[0].toUpperCase())}</div>`;
+    : `<div class="${cls}">${esc(([...p.name][0] || '?').toUpperCase())}</div>`;
 }
 
 function avatar(p, extra = '') {
@@ -94,6 +120,22 @@ function avatar(p, extra = '') {
 }
 
 const audienceNote = (s) => s.audienceCount ? `<span class="audience">👀 ${s.audienceCount} in the audience</span>` : '';
+
+// "How to play", shown before a game that someone here hasn't played yet.
+function renderTutorial(s) {
+  const t = s.tutorial;
+  app.innerHTML = `
+    <div class="lobby">
+      <div class="center setup tutorial" id="main">
+        <div class="icon big">${t.icon || '🎲'}</div>
+        <h1>How to play ${esc(t.name)}</h1>
+        <ol class="howto">${t.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
+        <p class="status">${t.ready} / ${t.total} ready. Tap <b>Got it</b> on your phone! <span class="timer"></span></p>
+        <button class="big" id="tutorialStart">Start now ▶</button>
+      </div>
+    </div>`;
+  document.getElementById('tutorialStart').onclick = () => hostSend('tutorialStart');
+}
 
 // Game settings chosen before a game starts (VIP's phone or here).
 function renderSetup(s) {
@@ -219,8 +261,12 @@ function jeopardyFinal(main, g) {
   } else if (g.phase === 'finalAnswer') {
     main.innerHTML = `<div class="center">${head}
       <div class="cluecard"><div class="q">${esc(f.q)}</div></div>
-      <div class="choices">${f.choices.map(x => `<div class="choice">${esc(x)}</div>`).join('')}</div>
+      <p>Type your answer on your phone.</p>
       <p class="muted">${f.answered} / ${f.total} answered <span class="timer"></span></p></div>`;
+  } else if (g.phase === 'finalJudge') {
+    main.innerHTML = `<div class="center">${head}
+      <div class="cluecard"><div class="q">${esc(f.q)}</div></div>
+      <p class="status">⚖️ <b>${esc(f.judge)}</b> is checking everyone's answers... <span class="timer"></span></p></div>`;
   } else {
     main.innerHTML = `<div class="center">${head}
       <div class="cluecard"><div class="q">${esc(f.q)}</div></div>
@@ -397,7 +443,6 @@ const HOST_SCREENS = {
     }
     if (g.phase.startsWith('final')) return jeopardyFinal(main, g);
     const c = g.clue;
-    const choices = c.choices ? `<div class="choices">${c.choices.map(x => `<div class="choice">${esc(x)}</div>`).join('')}</div>` : '';
     if (g.phase === 'ddWager') {
       main.innerHTML = `<div class="center">
         <h1 class="dd">🎯 DAILY DOUBLE!</h1>
@@ -407,22 +452,28 @@ const HOST_SCREENS = {
     }
     let status = '';
     if (g.phase === 'clue') {
-      status = `${g.lastWrong ? `<p class="bad">${esc(g.lastWrong)} was wrong!</p>` : ''}
+      const lw = g.lastWrong;
+      status = `${lw ? `<p class="bad">${esc(lw.name)} ${lw.typed ? `said "${esc(lw.typed)}" — wrong!` : 'ran out of time!'}</p>` : ''}
         <p class="status">BUZZ IN on your phone! <span class="timer"></span></p>`;
     } else if (g.phase === 'answer') {
-      status = `<p class="status"><b>${esc(g.buzzer)}</b> buzzed in! <span class="timer"></span></p>${choices}`;
+      status = `<p class="status"><b>${esc(g.buzzer)}</b> buzzed in and is typing... <span class="timer"></span></p>`;
+    } else if (g.phase === 'judge' || g.phase === 'ddJudge') {
+      const j = g.judging;
+      status = `<p class="typed">${esc(j.player)} said: <b>"${esc(j.typed)}"</b></p>
+        <p class="status">⚖️ <b>${esc(j.judge)}</b> is judging on their phone... <span class="timer"></span></p>`;
     } else if (g.phase === 'ddAnswer') {
-      status = `<p class="status">🎯 <b>${esc(g.picker)}</b> bet <b>$${g.wager}</b> <span class="timer"></span></p>${choices}`;
+      status = `<p class="status">🎯 <b>${esc(g.picker)}</b> bet <b>$${g.wager}</b> and is typing... <span class="timer"></span></p>`;
     } else if (g.phase === 'reveal') {
       const r = g.result;
       const line = r.dd
         ? (r.winner ? `🎯 <b>${esc(r.winner)}</b> won the Daily Double! +$${r.value}` : `🎯 <b>${esc(r.loser)}</b> missed the Daily Double. -$${r.value}`)
         : (r.winner ? `<b>${esc(r.winner)}</b> got it! +$${r.value}` : 'Nobody got it.');
-      status = `<p class="answer">${esc(r.answer)}</p><p class="status">${line}</p>`;
+      const said = r.typed ? `<p class="muted">They said "${esc(r.typed)}"</p>` : '';
+      status = `<p class="answer">${esc(r.answer)}</p><p class="status">${line}</p>${said}`;
     }
     main.innerHTML = `
       <div class="cluecard">
-        <div class="cat">${esc(c.category)} – ${g.phase === 'ddAnswer' ? 'Daily Double' : '$' + c.value}</div>
+        <div class="cat">${esc(c.category)} – ${g.phase === 'ddAnswer' || g.phase === 'ddJudge' ? 'Daily Double' : '$' + c.value}</div>
         <div class="q">${esc(c.q)}</div>
       </div>
       ${status}`;

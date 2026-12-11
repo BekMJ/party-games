@@ -14,9 +14,11 @@ async function newRoom() {
   return { tv, ...res };
 }
 
+// Test phones have "seen" every tutorial unless a test says otherwise.
+const ALL_GAMES = ['jeopardy', 'drawing', 'imposter', 'bluff', 'telephone', 'wordgrid', 'wordbuilder', 'deepcut'];
 async function join(code, name, extra = {}) {
   const c = await connect(server.port);
-  c.res = await c.call('join', { code, name, ...extra });
+  c.res = await c.call('join', { code, name, tutorials: ALL_GAMES, ...extra });
   return c;
 }
 
@@ -76,6 +78,65 @@ test('game settings, then Play again keeps them', async () => {
   tv.emit('host:action', { type: 'playAgain' });
   await tv.until(s => s.game && s.game.type === 'wordbuilder' && s.game.rounds === 5);
   vip.close(); tv.close();
+});
+
+test('first time playing a game: How to play first, then the game', async () => {
+  const { tv, code } = await newRoom();
+  const a = await join(code, 'New', { tutorials: [] });          // never played anything
+  const b = await join(code, 'Old');                             // seen them all
+  await a.until(s => s.isVip);
+  a.emit('action', { type: 'startGame', value: 'deepcut' });
+  await a.until(s => s.game.screen === 'settings');
+  a.emit('action', { type: 'confirmSetup' });
+  await tv.until(s => s.tutorial && s.tutorial.gameId === 'deepcut' && s.tutorial.steps.length > 0);
+  await b.until(s => s.game.screen === 'tutorial');
+  a.emit('action', { type: 'tutorialReady' });
+  await tv.until(s => s.tutorial && s.tutorial.ready === 1);
+  assert.ok(!tv.state.game, 'the game waits for everyone');
+  b.emit('action', { type: 'tutorialReady' });
+  await tv.until(s => !s.tutorial && s.game && s.game.type === 'deepcut');
+  // Seen it now: Play again goes straight in.
+  tv.emit('host:action', { type: 'endGame' });
+  await tv.until(s => !s.game);
+  tv.emit('host:action', { type: 'playAgain' });
+  await tv.until(s => s.game && s.game.type === 'deepcut');
+  assert.ok(!tv.state.tutorial);
+  [a, b, tv].forEach(c => c.close());
+});
+
+test('the VIP can skip How to play; a regular player cannot', async () => {
+  const { tv, code } = await newRoom();
+  const vip = await join(code, 'Vip', { tutorials: [] });
+  const p = await join(code, 'P', { tutorials: [] });
+  await vip.until(s => s.isVip);
+  vip.emit('action', { type: 'startGame', value: 'wordbuilder' });
+  await vip.until(s => s.game.screen === 'settings');
+  vip.emit('action', { type: 'confirmSetup' });
+  await tv.until(s => s.tutorial);
+  p.emit('action', { type: 'tutorialStart' });
+  await sleep(200);
+  assert.ok(tv.state.tutorial, 'not the VIP: ignored');
+  vip.emit('action', { type: 'tutorialStart' });
+  await tv.until(s => !s.tutorial && s.game && s.game.type === 'wordbuilder');
+  [vip, p, tv].forEach(c => c.close());
+});
+
+test('the VIP gets the TV buttons on their phone; others do not', async () => {
+  const { tv, code } = await newRoom();
+  const vip = await join(code, 'Vip');
+  const p = await join(code, 'P');
+  await vip.until(s => s.isVip);
+  vip.emit('action', { type: 'startGame', value: 'deepcut' });
+  await vip.until(s => s.game.screen === 'settings');
+  vip.emit('action', { type: 'confirmSetup' });
+  await vip.until(s => s.vipControls && s.vipControls.some(c => c.type === 'endGame'));
+  assert.ok(!p.state.vipControls);
+  p.emit('action', { type: 'hostControl', value: 'endGame' });
+  await sleep(200);
+  assert.ok(tv.state.game, 'not the VIP: ignored');
+  vip.emit('action', { type: 'hostControl', value: 'endGame' });
+  await tv.until(s => !s.game);
+  [vip, p, tv].forEach(c => c.close());
 });
 
 test('avatars: valid images reach the TV, anything else is ignored', async () => {

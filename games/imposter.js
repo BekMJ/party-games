@@ -11,6 +11,13 @@ class Imposter extends BaseGame {
   static icon = '🕵️';
   static description = 'Everyone knows the secret word... except the imposter. Give clues, then vote!';
   static minPlayers = 3;
+  // Shown before the first game for anyone who hasn't played it yet
+  static howTo = [
+    "Everyone gets the same secret word on their phone... except the imposter, who only sees the category.",
+    "Take turns saying one clue word out loud. Imposter: blend in!",
+    "Then everyone votes for who they think the imposter is.",
+    "If the imposter gets caught, they get one guess at the word to steal the win.",
+  ];
   static settings = [
     { key: 'rounds', label: 'Rounds', default: 3, options: [{ label: '2', value: 2 }, { label: '3', value: 3 }, { label: '4', value: 4 }, { label: '5', value: 5 }] },
   ];
@@ -138,6 +145,9 @@ class Imposter extends BaseGame {
     const [id, votes] = [...counts].sort((a, b) => b[1] - a[1])[0];
     return { name: this.name(id), votes, total: this.audienceVotes.size, right: id === this.imposter };
   }
+
+  // (in 'reveal' the VIP's phone already has a Next button)
+  hostControls() { return this.phase === 'clues' ? [{ label: 'Start the vote now', type: 'forceVote' }] : []; }
 
   onHostAction({ type }) {
     if (type === 'forceVote' && this.phase === 'clues') this.startVote();

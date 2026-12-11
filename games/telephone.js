@@ -17,6 +17,12 @@ class Telephone extends BaseGame {
   static icon = '📞';
   static description = 'Draw a phrase, guess the drawing, draw the guess... then watch it all go wrong.';
   static minPlayers = 3;
+  // Shown before the first game for anyone who hasn't played it yet
+  static howTo = [
+    "Everyone gets a phrase to draw on their phone.",
+    "Your drawing goes to the next player, who guesses what it is. The next player draws THAT guess, and so on.",
+    "At the end the TV replays every chain. Tap ❤️ on your favorite moments to give out points.",
+  ];
   static settings = [
     { key: 'steps', label: 'Steps per chain', default: 6, options: [{ label: '4', value: 4 }, { label: '6', value: 6 }, { label: '8', value: 8 }] },
     { key: 'drawSeconds', label: 'Drawing time', default: 60, options: [{ label: '45s', value: 45 }, { label: '60s', value: 60 }, { label: '90s', value: 90 }] },

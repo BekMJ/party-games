@@ -418,3 +418,21 @@ h1.dd { font-size: 3em; letter-spacing: .04em; color: var(--accent); text-shadow
 .telimg { width: 38vh; height: 38vh; border-radius: 18px; background: #fff; box-shadow: var(--shadow); }
 .telbox { font-size: 1.6em; font-weight: 800; padding: .8em 1.2em; border-radius: 18px; background: var(--glass); border: 1px solid var(--line); max-width: 16em; }
 .telbox.big { font-size: 2.4em; margin: .4em auto; }
+
+/* VIP's remote control: the TV's buttons, pinned to the bottom of the VIP's phone */
+.vipbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap;
+  padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); background: rgba(18, 10, 38, .85);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid rgba(255, 255, 255, .12); }
+.vipbar .primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #2a1505; font-weight: 800; }
+.vipbar .link { margin-left: auto; }
+.screen:has(+ .vipbar) { padding-bottom: 90px; } /* room to scroll past the bar */
+/* TV: hide the mouse pointer when it isn't moving */
+body.host.nocursor, body.host.nocursor * { cursor: none !important; }
+/* Jeopardy: what the buzzer typed, shown big while the judge decides */
+.typed { font-size: 2em; margin: .6em 0 .2em; } .typed b { color: var(--accent); }
+/* "How to play" steps (TV and phone) */
+.howto { list-style: none; counter-reset: step; padding: 0; margin: 1em auto; max-width: 40em; text-align: left; display: grid; gap: .7em; }
+.howto li { counter-increment: step; position: relative; padding: .8em 1em .8em 3.2em; background: var(--glass); border: 1px solid var(--line); border-radius: 14px; line-height: 1.35; }
+.howto li::before { content: counter(step); position: absolute; left: .8em; top: 50%; translate: 0 -50%; width: 1.7em; height: 1.7em; border-radius: 50%;
+  display: grid; place-items: center; font-weight: 900; color: #2a1505; background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
+body.host .howto { font-size: 1.5em; }

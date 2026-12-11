@@ -3,7 +3,7 @@
 Party games played on a shared TV or laptop screen, with phones as the controllers.
 
 ## Games
-- **Jeopardy**: the VIP picks up to 5 of 20 categories, and every game draws fresh clues for them. One player picks a clue on their phone, everyone races to buzz in, and whoever buzzes first answers from 4 choices. Daily Doubles hide behind some clues (only the picker plays, after a bet), and Final Jeopardy ends the game with secret bets. (1+ players)
+- **Jeopardy**: the VIP picks up to 5 of 20 categories, and every game draws fresh clues for them. One player picks a clue on their phone, everyone races to buzz in, and whoever buzzes first types their answer. A judge (the VIP, or the next player when the VIP is the one answering) sees it next to the correct answer and taps Correct or Wrong. After a wrong answer the others can buzz, except the judge, who has seen the answer. Daily Doubles hide behind some clues (only the picker plays, after a bet), and Final Jeopardy ends the game with secret bets and typed answers the judge ticks off. (1+ players)
 - **Draw & Guess**: players take turns drawing a word on their phone. The drawing shows live on the TV, and everyone else types guesses. (2+ players)
 - **Bluff**: the TV shows a strange but true fact with a blank. Everyone writes a fake answer, then votes for the one they think is real. Score for finding the truth and for every player your fake fools. (2+ players)
 - **Drawing Telephone**: everyone draws a phrase, the next player guesses the drawing, the next draws that guess, and so on. The TV then replays every chain, and players ❤️ their favorite moments. (3+ players)
@@ -19,18 +19,32 @@ Party games played on a shared TV or laptop screen, with phones as the controlle
    npm install
    npm start
    ```
-3. On the computer connected to the TV, open **http://localhost:3000/host**.
+3. On the computer connected to the TV, open **http://localhost:3000/host**. Or double-click **play.cmd** (Windows): it starts the server and opens the TV screen full screen in Microsoft Edge, with no browser bars. Press **Alt+F4** to close it. In any other browser, the TV page goes full screen on the first click, and **F** switches it on and off.
 4. On each phone (on the **same Wi-Fi**), open the address shown on the TV (for example `http://192.168.1.20:3000`) and type the 4-letter room code.
 
 The first player to join is the **VIP** and picks games from their phone. You can also click a game on the TV screen. Most games have **settings** (rounds, timers) that the VIP or the TV picks before starting, and **Play again** at the end replays the same game with the same settings.
+
+The VIP runs the whole show from their phone: a bar at the bottom has the TV's buttons (**Next**, **Start the vote now**, **End game**), so nobody has to go to the computer.
+
+The first time someone plays a game, everyone sees a short **How to play** screen on the TV and their phone before it starts. It starts when everyone taps **Got it**, when the VIP taps **Start now**, or after a minute. Each phone remembers which games it has seen.
 
 When players join for the first time, they can **draw their own face**, which shows next to their name on the TV (tap the face in the top corner to redraw it). Up to 12 people play. Anyone who joins after that is in the **audience**: they can vote along in Imposter and Bluff.
 
 Jeopardy remembers which clues were played in `data/jeopardy-seen.json`, so clues don't repeat even after a restart. Delete that file to start over.
 
-The TV plays sound effects (buzz-ins, right and wrong answers, a countdown in the last 5 seconds). Browsers block sound until the page is clicked, so click **Click to turn on sound** in the bottom-left corner of the TV screen once. Click it again to mute.
+The TV plays sound effects (buzz-ins, right and wrong answers, a countdown in the last 5 seconds). Browsers block sound until the page is clicked, so click **Click to turn on sound** in the bottom-left corner of the TV screen once (play.cmd turns sound on by itself). Click it again to mute.
 
 If phones can't connect, Windows Firewall is probably blocking it. When Windows asks, allow Node.js on **Private networks**.
+
+## Play online (Render)
+
+Host it on the web so anyone can play with no install and phones can join from any network:
+
+1. Sign in at https://render.com with your GitHub account.
+2. Choose **New → Blueprint**, pick this repo, and confirm. It reads `render.yaml` and deploys.
+3. Open `https://<your-app>.onrender.com/host` on the TV. The QR code points phones at the same address.
+
+Every push to `main` redeploys automatically. On the free plan the site sleeps after 15 minutes of no use and takes about a minute to wake. On other hosts, set the `PUBLIC_URL` environment variable to the site address so the QR code is right.
 
 ## Tests
 Run `npm test` to check the game rules, the content files and the server.
@@ -45,7 +59,7 @@ The icon points at this computer's address (for example `192.168.1.20:3000`). If
 To change the icon, edit `public/icons/icon.svg` and `tools/make-icons.js`, then run `node tools/make-icons.js`.
 
 ## Making it yours
-- **Jeopardy questions:** `content/jeopardy/`, one file per category. Each clue has a difficulty `level` from 1 ($200) to 5 ($1000), a question `q`, the right answer `a`, and 3 `wrong` answers. Each game draws one clue per level from every chosen category, avoiding clues that were already played, so the more clues a level has, the longer it stays fresh. To add a category, copy any file in that folder, give it a new file name, and change `"name"`.
+- **Jeopardy questions:** `content/jeopardy/`, one file per category. Each clue has a difficulty `level` from 1 ($200) to 5 ($1000), a question `q` and the right answer `a` (the judge sees `a`; the `wrong` answers are no longer shown). Each game draws one clue per level from every chosen category, avoiding clues that were already played, so the more clues a level has, the longer it stays fresh. To add a category, copy any file in that folder, give it a new file name, and change `"name"`.
 - **Drawing words:** `content/drawing-words.json`
 - **Imposter words:** `content/imposter-words.json` (each category needs at least 6 words)
 - **Final Jeopardy:** `content/final-jeopardy.json` (category, question, answer, 3 wrong answers)

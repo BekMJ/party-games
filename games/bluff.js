@@ -20,6 +20,12 @@ class Bluff extends BaseGame {
   static icon = '🤥';
   static description = 'Write fake answers to strange facts. Fool your friends, find the truth!';
   static minPlayers = 2;
+  // Shown before the first game for anyone who hasn't played it yet
+  static howTo = [
+    "The TV shows a strange but true fact with a blank.",
+    "Write a FAKE answer that sounds real.",
+    "Then pick the one you think is true: +100 for finding the truth, +50 for every player your fake fools.",
+  ];
   static settings = [
     { key: 'rounds', label: 'Rounds', default: 7, options: [{ label: '5', value: 5 }, { label: '7', value: 7 }, { label: '10', value: 10 }] },
     { key: 'seconds', label: 'Writing time', default: 60, options: [{ label: '45s', value: 45 }, { label: '60s', value: 60 }, { label: '90s', value: 90 }] },
@@ -128,6 +134,8 @@ class Bluff extends BaseGame {
   onHostAction({ type }) {
     if (type === 'next' && this.phase === 'reveal') this.nextRound();
   }
+
+  hostControls() { return this.phase === 'reveal' ? [{ label: 'Next ▶', type: 'next' }] : []; }
 
   onPlayerLeave() {
     const active = this.active();

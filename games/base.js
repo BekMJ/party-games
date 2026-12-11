@@ -10,6 +10,8 @@
 //   onPlayerLeave(playerId)  - a player disconnected or left
 //   syncHost()               - the TV (re)connected; resend anything it keeps locally
 //   audienceView(id), onAudienceAction(id, data) - let the audience take part
+//   hostControls()           - TV buttons the VIP's phone gets too: [{label, type}]
+//                              (each type is sent to onHostAction, like a TV click)
 //   static settings = [{key, label, default, options:[{label, value}]}]
 //     The VIP picks these before the game starts; read them with this.setting(key).
 // Call this.update() after changing state so every screen refreshes.
@@ -100,6 +102,7 @@ class BaseGame {
   }
 
   onHostAction() {}
+  hostControls() { return []; }
   destroy() { this.clearTimer(); }
 }
 

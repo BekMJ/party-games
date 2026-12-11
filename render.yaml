@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: party-games
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /host
+    autoDeploy: true
