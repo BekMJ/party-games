@@ -7,8 +7,9 @@ Where the project stands, what to do next and in what order, and ideas for new g
 - Phones join by QR code. The VIP runs everything from their phone. Players get drawn avatars, and an audience joins once the room is full.
 - Each game has settings, plus Play again and a first-time "How to play" screen.
 - The TV has sound effects and full-screen kiosk mode (`play.cmd`).
+- A one-file Windows desktop app (`PartyGames.exe`), downloadable from the public GitHub repo's Releases page.
 - 31 automated tests.
-- **Biggest limit:** it only runs on your PC, and everyone has to be on the same Wi-Fi.
+- **Biggest limit:** it needs a Windows PC, and everyone has to be on the same Wi-Fi.
 
 ---
 
@@ -42,6 +43,39 @@ Researched from popular party and board games. These are original designs that r
 
 ---
 
+## Phase 4: iPhone app that hosts the game (eventually)
+**Goal:** no PC at all. The iPhone app runs the game itself, shows the TV screen through AirPlay or an HDMI cable adapter, and the other phones join over the same Wi-Fi with the QR code, just as they do now. The host can play too, from the same iPhone.
+
+**Why it's worth an App Store app:** it does things a website can't (runs the game server and drives a second screen), so it isn't the "just a website in an app" that Apple's review usually rejects.
+
+**Do first:** Phase 1 item 1 (online version), so people can already play without a PC while this is built.
+
+**Before starting**
+- Apple Developer account: $99/year (needed for TestFlight and the App Store).
+- A Mac with Xcode, or a paid cloud build service.
+
+**Likely approach** (to confirm with a prototype)
+- Embed Node.js in the app (the `nodejs-mobile` project) so `server.js` and `games/*.js` run almost unchanged, instead of rewriting everything in Swift.
+- Show the TV page in a web view on the external display (AirPlay or cable); show the VIP phone screen on the iPhone itself.
+- Ask for iOS's Local Network permission so other phones can reach it.
+
+**Risks to check early**
+- iOS pauses apps in the background, so the host iPhone must stay on the game screen. Locking it or switching apps would freeze the room.
+- How well embedded Node.js performs on iOS, and whether it passes App Review.
+- AirPlay lag on the TV, which matters most for buzz-in games.
+- No Wi-Fi: other phones could join the host's Personal Hotspot.
+
+**Steps**
+1. **Prototype (about 2 weeks):** the iPhone runs the server, and a second phone joins and plays one game.
+2. **TV output (about 2 weeks):** the TV page on AirPlay and an HDMI adapter; the host controls on the iPhone.
+3. **Polish (about 3–4 weeks):** app icon, the permission prompts, reconnecting after a call or the screen dimming, and settings.
+4. **TestFlight beta (2–4 weeks):** friends test it on real parties.
+5. **App Store:** listing, screenshots, privacy details, review.
+
+**Rough total:** 2–3 months part-time.
+
+---
+
 ## Distribution
 
 GitHub can **store** the code, but **GitHub Pages can't run it**: Pages only serves static files, and this game needs a live server to pass messages between the phones and the TV in real time. The options:
@@ -49,8 +83,8 @@ GitHub can **store** the code, but **GitHub Pages can't run it**: Pages only ser
 | Option | How people play | Cost | Effort |
 |--------|-----------------|------|--------|
 | **A. Host it online** (Render, Railway or Fly.io, auto-deployed from your GitHub repo) | Open `https://your-game.onrender.com/host` on any TV or computer; phones scan the QR code from anywhere | Free tier (sleeps after 15 min idle, about 1 min to wake) or about $7/month always-on | Small code change (use the public web address in the QR code), then connect the repo in the host's dashboard |
-| **B. Public GitHub repo + download** | A friend downloads the code, installs Node.js and double-clicks `play.cmd` | Free | Already works; just make the repo public |
-| **C. One-file Windows app** (`.exe` on GitHub Releases) | Download, double-click, done; no Node.js needed | Free | Medium: build step plus Windows SmartScreen warnings for unsigned apps |
+| **B. Public GitHub repo + download** | A friend downloads the code, installs Node.js and double-clicks `play.cmd` | Free | **Done**: the repo is public |
+| **C. One-file Windows app** (`.exe` on GitHub Releases) | Download, double-click, done; no Node.js needed | Free | **Done** (v1.0.0 on GitHub Releases); Windows shows SmartScreen warnings because it is unsigned |
 
 **Recommended: A, keeping B for playing offline at home.** Online hosting is the Jackbox model: one person opens the site on the TV and everyone else just uses their phones. Each push to GitHub updates the live site automatically.
 
