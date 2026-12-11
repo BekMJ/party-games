@@ -7,6 +7,7 @@
     "start": "node server.js",
     "app": "electron .",
     "dist": "electron-builder --win portable",
+    "dist:mac": "electron-builder --mac",
     "test": "node --test test/"
   },
   "engines": {
@@ -43,6 +44,23 @@
     },
     "portable": {
       "artifactName": "PartyGames.exe"
+    },
+    "mac": {
+      "category": "public.app-category.games",
+      "icon": "public/icons/icon-512.png",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "hardenedRuntime": true
+    },
+    "dmg": {
+      "artifactName": "PartyGames-mac-${arch}.${ext}"
     }
   }
 }

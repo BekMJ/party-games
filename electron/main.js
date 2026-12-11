@@ -1,7 +1,8 @@
 // Party Games desktop app (Electron).
 // Starts the game server inside the app, then opens the TV screen full screen.
 // Phones on the same Wi-Fi join with the QR code shown on the TV.
-//   F11 - toggle full screen     Esc - leave full screen     Alt+F4 - quit
+//   Windows: F11 toggles full screen, Esc leaves it, Alt+F4 quits.
+//   Mac:     Ctrl+Cmd+F toggles full screen, Esc leaves it, Cmd+Q quits.
 const { app, BrowserWindow, shell, dialog } = require('electron');
 const net = require('net');
 const path = require('path');
@@ -53,7 +54,7 @@ if (!app.requestSingleInstanceLock()) {
       autoHideMenuBar: true,
       webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
     });
-    win.removeMenu();
+    if (process.platform !== 'darwin') win.removeMenu(); // the Mac keeps its app menu (Cmd+Q etc.)
 
     // F11 toggles full screen, Esc leaves it. (The page's own full-screen code is off in the app.)
     win.webContents.on('before-input-event', (event, input) => {
