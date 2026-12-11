@@ -44,6 +44,8 @@ If phones can't connect, Windows Firewall is probably blocking it. When Windows 
 - **Keys:** F11 toggles full screen, Esc leaves it, Alt+F4 quits.
 - The first start takes up to half a minute while it unpacks; later starts are faster.
 
+**Mac:** download the `.dmg` for your Mac from the same Releases page (`arm64` for M1 and newer, `x64` for older Intel Macs), open it and drag Party Games into Applications. When macOS asks whether to accept incoming network connections, click **Allow**. GitHub builds both apps itself when a version tag like `v1.1.0` is pushed (see `.github/workflows/build-apps.yml`); [docs/mac-signing.md](docs/mac-signing.md) sets up signing so the Mac app opens without warnings.
+
 To build it yourself: `npm install`, then `npm run dist`. The file appears in `dist/`. `npm run app` runs the desktop app without building.
 
 ## Play online (Render)
