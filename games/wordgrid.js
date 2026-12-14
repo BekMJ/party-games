@@ -1,6 +1,7 @@
-// Word Grid: a 4x4 grid of letters. Find words by chaining letters that touch
-// (including diagonally), without reusing a square. Words need 3+ letters.
-// Only words that NOBODY else found score points, so go for the unusual ones.
+// Word Grid: a 4x4 grid of letters. Find words by swiping across letters that
+// touch (including diagonally) on your phone, without reusing a square.
+// Words need 3+ letters. Only words that NOBODY else found score points, so go
+// for the unusual ones.
 const { BaseGame } = require('./base');
 const dict = require('./dictionary');
 
@@ -31,18 +32,31 @@ function randomGrid() {
   return cells;
 }
 
+// Do squares a and b touch (side by side or diagonally)?
+function touching(a, b) {
+  const dr = Math.abs(Math.floor(a / SIZE) - Math.floor(b / SIZE));
+  const dc = Math.abs((a % SIZE) - (b % SIZE));
+  return a !== b && dr <= 1 && dc <= 1;
+}
+const NEIGHBORS = Array.from({ length: SIZE * SIZE }, (_, i) =>
+  Array.from({ length: SIZE * SIZE }, (_, j) => j).filter(j => touching(i, j)));
+
+// The word a swiped path spells, or null if the path breaks the rules
+// (squares must touch each other, and no square twice).
+function spell(cells, path) {
+  if (!Array.isArray(path) || path.length < 1 || path.length > cells.length) return null;
+  const idx = path.map(Number);
+  if (idx.some(i => !Number.isInteger(i) || i < 0 || i >= cells.length)) return null;
+  if (new Set(idx).size !== idx.length) return null;
+  for (let k = 1; k < idx.length; k++) if (!touching(idx[k - 1], idx[k])) return null;
+  return idx.map(i => cells[i]).join('');
+}
+
 // Find every dictionary word hidden in the grid.
 function solve(cells) {
   const found = new Set();
   const used = new Array(cells.length).fill(false);
-  const neighbors = cells.map((_, i) => {
-    const r = Math.floor(i / SIZE), c = i % SIZE, list = [];
-    for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
-      const rr = r + dr, cc = c + dc;
-      if ((dr || dc) && rr >= 0 && rr < SIZE && cc >= 0 && cc < SIZE) list.push(rr * SIZE + cc);
-    }
-    return list;
-  });
+  const neighbors = NEIGHBORS;
   function dfs(i, prefix) {
     const word = prefix + cells[i];
     if (!dict.hasPrefix(word)) return;
@@ -62,9 +76,9 @@ class WordGrid extends BaseGame {
   static minPlayers = 1;
   // Shown before the first game for anyone who hasn't played it yet
   static howTo = [
-    "Find words in the letter grid by joining letters that touch, diagonals included.",
+    "Swipe across letters that touch on your phone to spell a word: up, down, sideways or diagonally.",
     "Words need 3 or more letters, and each square can only be used once per word.",
-    "Type your words on your phone. Only words nobody else found score, and longer words score more.",
+    "Only words nobody else found score, and longer words score more.",
   ];
   static settings = [
     { key: 'rounds', label: 'Rounds', default: 2, options: [{ label: '1', value: 1 }, { label: '2', value: 2 }, { label: '3', value: 3 }] },
@@ -103,12 +117,14 @@ class WordGrid extends BaseGame {
   }
 
   onAction(id, { type, value }) {
-    if (type !== 'word' || this.phase !== 'play') return;
+    if ((type !== 'path' && type !== 'word') || this.phase !== 'play') return;
     if (!this.found.has(id)) this.found.set(id, []);
     const list = this.found.get(id);
-    const w = String(value || '').toLowerCase().replace(/[^a-z]/g, '');
+    // 'path': the squares the player swiped across, in order. 'word': typed (older phones).
+    const w = type === 'path' ? spell(this.cells, value) : String(value || '').toLowerCase().replace(/[^a-z]/g, '');
     let msg;
-    if (w.length < 3) msg = 'Words need at least 3 letters';
+    if (w === null) msg = 'Letters must touch, and each square only once';
+    else if (w.length < 3) msg = 'Words need at least 3 letters';
     else if (list.includes(w)) msg = `You already have "${w}"`;
     else if (this.solutions.has(w)) { list.unshift(w); msg = `+ ${w}`; }
     else if (dict.isWord(w)) msg = `"${w}" isn't in the grid`;
@@ -163,16 +179,16 @@ class WordGrid extends BaseGame {
       return { screen: 'msg', title: `Round ${this.round} done!`, text: mine ? `You scored ${mine.pts} points. Check the TV!` : 'Check the TV!' };
     }
     return {
-      screen: 'text',
+      screen: 'trace',
       key: 'grid' + this.round,
-      title: 'Find words!',
+      title: 'Swipe to spell words!',
       grid: this.rows(),
-      action: 'word',
-      placeholder: 'Type a word...',
-      feedback: this.feedback.get(id) || '',
+      action: 'path',
+      feedback: this.feedback.get(id) || 'Swipe across touching letters, then let go',
       list: this.found.get(id) || [],
     };
   }
 }
 
+WordGrid.spell = spell; // for the tests
 module.exports = WordGrid;

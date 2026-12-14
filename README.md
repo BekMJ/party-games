@@ -3,14 +3,16 @@
 Party games played on a shared TV or laptop screen, with phones as the controllers.
 
 ## Games
-- **Jeopardy**: the VIP picks up to 5 of 20 categories, and every game draws fresh clues for them. One player picks a clue on their phone, everyone races to buzz in, and whoever buzzes first types their answer. A judge (the VIP, or the next player when the VIP is the one answering) sees it next to the correct answer and taps Correct or Wrong. After a wrong answer the others can buzz, except the judge, who has seen the answer. Daily Doubles hide behind some clues (only the picker plays, after a bet), and Final Jeopardy ends the game with secret bets and typed answers the judge ticks off. (1+ players)
+- **Jeopardy**: play as individuals or as 2 or 3 teams. The VIP picks up to 5 of 20 categories, and every game draws fresh clues for them. A random player or team goes first, then turns go around: pick a clue on your phone and type the answer (teammates take turns typing and help out loud). Right wins the clue's points. Wrong gives the next player or team one chance to steal it, and nobody loses points. Answers that aren't a clear match go to a judge (the VIP, or someone not on the answering side). Betting is optional and off by default: Daily Doubles and Final Jeopardy. (1+ players)
 - **Draw & Guess**: players take turns drawing a word on their phone. The drawing shows live on the TV, and everyone else types guesses. (2+ players)
-- **Bluff**: the TV shows a strange but true fact with a blank. Everyone writes a fake answer, then votes for the one they think is real. Score for finding the truth and for every player your fake fools. (2+ players)
+- **Bluff**: the TV shows a strange but true fact with a blank. Everyone writes a fake answer, then votes for the one they think is real. Every answer is shown in capitals, so the way something was typed gives nothing away. Score for finding the truth and for every player your fake fools. (2+ players)
 - **Drawing Telephone**: everyone draws a phrase, the next player guesses the drawing, the next draws that guess, and so on. The TV then replays every chain, and players ❤️ their favorite moments. (3+ players)
 - **Imposter**: everyone gets the secret word except the imposter. Players take turns saying one-word clues out loud, then vote. (3+ players)
-- **Word Grid**: find words by chaining touching letters in a 4×4 grid. Only words nobody else found score. (1+ players)
-- **Word Builder**: everyone gets the same 7 letter tiles and has 60 seconds to build the highest-scoring word. Using all 7 earns +50. (1+ players)
+- **Word Grid**: swipe across touching letters (diagonals too) in a 4×4 grid to spell words. Only words nobody else found score. (1+ players)
+- **Word Builder**: a shared crossword board on the TV. Everyone has 7 secret letter tiles on their phone and takes turns placing words that join onto the ones already there. Every word formed scores, with bonus squares and +40 for using all 7 tiles. (1+ players)
 - **Deep Cut**: give the rarest correct answer to prompts like "Name a country in Africa". Rarer answers score more, and an answer nobody else gave earns +20. (1+ players)
+
+Bluff, Deep Cut and Jeopardy remember what's been played (in `data/`), so Play again brings new prompts.
 
 ## How to run
 1. Install [Node.js](https://nodejs.org) (LTS).

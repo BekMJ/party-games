@@ -1,155 +1,287 @@
-// Word Builder: everyone gets the same 7 letter tiles. Tap tiles on your phone
-// to build the highest-scoring word before time runs out. Rare letters are worth
-// more, and using all 7 tiles earns a +50 bonus. Your best word each round counts.
-const { BaseGame } = require('./base');
+// Word Builder: a shared crossword board on the TV. Everyone has their own 7
+// letter tiles (only you see yours, on your phone). Players take turns:
+//   - Place tiles in one line (a row or a column) to make a word. After the first
+//     word, new words must join onto tiles already on the board, crossword-style.
+//   - Every word your tiles make counts, including the ones formed sideways.
+//   - Letters are worth points (rare letters more), and bonus squares multiply a
+//     letter (2L, 3L) or a whole word (2W, 3W). Using all 7 tiles in one turn: +40.
+//   - Or swap all your tiles for new ones, or pass. Both end your turn.
+// You draw back up to 7 tiles after each word. The game ends after the chosen
+// number of turns each, when someone uses their last tile and the bag is empty,
+// or when everyone passes or swaps a whole round in a row.
+const { BaseGame, shuffle } = require('./base');
 const dict = require('./dictionary');
 
-const TILES = 7;
+const SIZE = 11;
+const CENTER = Math.floor(SIZE / 2);
+const RACK = 7;
+const ALL_TILES_BONUS = 40;
 const VALUES = { a: 1, e: 1, i: 1, o: 1, u: 1, l: 1, n: 1, s: 1, t: 1, r: 1, d: 2, g: 2, b: 3, c: 3, m: 3, p: 3,
   f: 4, h: 4, v: 4, w: 4, y: 4, k: 5, j: 8, x: 8, q: 10, z: 10 };
-const COUNTS = { e: 12, a: 9, i: 9, o: 8, n: 6, r: 6, t: 6, l: 4, s: 4, u: 4, d: 4, g: 3, b: 2, c: 2, m: 2, p: 2,
-  f: 2, h: 2, v: 2, w: 2, y: 2, k: 1, j: 1, x: 1, q: 1, z: 1 };
-const BAG = Object.entries(COUNTS).flatMap(([l, n]) => Array(n).fill(l));
-const VOWELS = new Set(['a', 'e', 'i', 'o', 'u']);
+// How many of each letter are in the bag (about 80 tiles: enough for a small board).
+const COUNTS = { e: 10, a: 7, i: 7, o: 6, n: 5, r: 5, t: 5, l: 4, s: 4, u: 3, d: 3, g: 2, b: 2, c: 2, m: 2, p: 2,
+  f: 2, h: 2, v: 1, w: 2, y: 2, k: 1, j: 1, x: 1, q: 1, z: 1 };
 
-function wordScore(w) {
-  const base = [...w].reduce((s, l) => s + VALUES[l], 0);
-  return base + (w.length >= TILES ? 50 : 0);
-}
-
-// Can `word` be spelled with these tiles (each tile used once)?
-function fits(word, tiles) {
-  const left = [...tiles];
-  for (const l of word) {
-    const i = left.indexOf(l);
-    if (i < 0) return false;
-    left.splice(i, 1);
+// Bonus squares, the same in all four corners of the board.
+const BONUS = (() => {
+  const b = Array.from({ length: SIZE }, () => Array(SIZE).fill(null));
+  const quarter = { '3W': [[0, 0]], '2W': [[1, 1], [2, 2]], '3L': [[1, 5], [3, 3]], '2L': [[0, 3], [4, 4]] };
+  for (const [kind, spots] of Object.entries(quarter)) {
+    for (const [r, c] of spots) {
+      for (const [rr, cc] of [[r, c], [c, r]]) {
+        for (const [y, x] of [[rr, cc], [rr, SIZE - 1 - cc], [SIZE - 1 - rr, cc], [SIZE - 1 - rr, SIZE - 1 - cc]]) b[y][x] = kind;
+      }
+    }
   }
-  return true;
-}
+  b[CENTER][CENTER] = '2W'; // the first word goes through the middle
+  return b;
+})();
 
-function bestWord(tiles) {
-  let best = null;
-  for (const w of dict.allWords()) {
-    if (w.length < 2 || w.length > TILES || !fits(w, tiles)) continue;
-    const s = wordScore(w);
-    if (!best || s > best.score) best = { word: w, score: s };
+const inside = (r, c) => r >= 0 && r < SIZE && c >= 0 && c < SIZE;
+
+// Check a play and score it. board: SIZE x SIZE of letters or null.
+// placed: [{r, c, l}]. Returns {error} or {words: [{word, score}], score}.
+function evaluate(board, placed) {
+  if (!placed.length) return { error: 'Place some tiles first' };
+  const at = (r, c) => {
+    if (!inside(r, c)) return null;
+    const p = placed.find(x => x.r === r && x.c === c);
+    return p ? p.l : board[r][c];
+  };
+  for (const p of placed) {
+    if (!inside(p.r, p.c)) return { error: 'That square is off the board' };
+    if (board[p.r][p.c]) return { error: 'That square is taken' };
   }
-  return best;
+  if (new Set(placed.map(p => p.r * SIZE + p.c)).size !== placed.length) return { error: 'Two tiles on one square' };
+  const sameRow = placed.every(p => p.r === placed[0].r);
+  const sameCol = placed.every(p => p.c === placed[0].c);
+  if (!sameRow && !sameCol) return { error: 'Tiles must be in one line: a single row or column' };
+  // No gaps: between the first and last new tile, every square must be filled.
+  const horizontal = placed.length > 1 ? sameRow
+    : !!(at(placed[0].r, placed[0].c - 1) || at(placed[0].r, placed[0].c + 1));
+  const [dr, dc] = horizontal ? [0, 1] : [1, 0];
+  const line = placed.map(p => (horizontal ? p.c : p.r));
+  const fixed = horizontal ? placed[0].r : placed[0].c;
+  for (let k = Math.min(...line); k <= Math.max(...line); k++) {
+    if (!(horizontal ? at(fixed, k) : at(k, fixed))) return { error: 'No gaps: your word has to be one piece' };
+  }
+  const empty = board.every(row => row.every(x => !x));
+  if (empty) {
+    if (!placed.some(p => p.r === CENTER && p.c === CENTER)) return { error: 'The first word must cover the ★ in the middle' };
+    if (placed.length < 2) return { error: 'The first word needs at least 2 letters' };
+  } else if (!placed.some(p => [[0, 1], [0, -1], [1, 0], [-1, 0]].some(([y, x]) => inside(p.r + y, p.c + x) && board[p.r + y][p.c + x]))) {
+    return { error: 'Your word must join onto tiles already on the board' };
+  }
+  // The word through (r, c) going (dr, dc): its squares, or null if it's a single letter.
+  const wordAt = (r, c, y, x) => {
+    while (at(r - y, c - x)) { r -= y; c -= x; }
+    const cells = [];
+    while (at(r, c)) { cells.push([r, c]); r += y; c += x; }
+    return cells.length >= 2 ? cells : null;
+  };
+  const words = [];
+  const main = wordAt(placed[0].r, placed[0].c, dr, dc);
+  if (main) words.push(main);
+  for (const p of placed) {
+    const cross = wordAt(p.r, p.c, dc, dr);
+    if (cross) words.push(cross);
+  }
+  if (!words.length) return { error: 'Make a word of at least 2 letters' };
+  const isNew = (r, c) => placed.some(p => p.r === r && p.c === c);
+  const scored = [];
+  for (const cells of words) {
+    const word = cells.map(([r, c]) => at(r, c)).join('');
+    if (!dict.isWord(word)) return { error: `"${word.toUpperCase()}" isn't a word` };
+    let sum = 0, mult = 1;
+    for (const [r, c] of cells) {
+      const bonus = isNew(r, c) ? BONUS[r][c] : null; // bonuses count only when first covered
+      let v = VALUES[at(r, c)] || 0;
+      if (bonus === '2L') v *= 2;
+      if (bonus === '3L') v *= 3;
+      if (bonus === '2W') mult *= 2;
+      if (bonus === '3W') mult *= 3;
+      sum += v;
+    }
+    scored.push({ word, score: sum * mult });
+  }
+  const bonus = placed.length === RACK ? ALL_TILES_BONUS : 0;
+  return { words: scored, bonus, score: scored.reduce((s, w) => s + w.score, 0) + bonus };
 }
 
 class WordBuilder extends BaseGame {
   static title = 'Word Builder';
   static icon = '🧩';
-  static description = 'Same 7 letter tiles for everyone. Build the highest-scoring word!';
+  static description = 'Take turns building words on a shared crossword board. Bonus squares, rare letters, big scores!';
   static minPlayers = 1;
   // Shown before the first game for anyone who hasn't played it yet
   static howTo = [
-    "Everyone gets the same 7 letter tiles.",
-    "Tap tiles to spell the highest-scoring word you can. Rare letters are worth more.",
-    "Use all 7 tiles for a 50-point bonus!",
+    "Everyone gets 7 secret letter tiles on their phone. Take turns placing them on the board on the TV.",
+    "On your turn, tap a tile and then a square. Your tiles must go in one line and make a word. After the first word, join onto words already there.",
+    "Every word you make scores, sideways ones too. Rare letters and bonus squares (2L, 3L, 2W, 3W) score more. Use all 7 tiles for +40!",
+    "Stuck? Swap your tiles or pass.",
   ];
   static settings = [
-    { key: 'rounds', label: 'Rounds', default: 3, options: [{ label: '2', value: 2 }, { label: '3', value: 3 }, { label: '4', value: 4 }, { label: '5', value: 5 }] },
-    { key: 'seconds', label: 'Round time', default: 60, options: [{ label: '45s', value: 45 }, { label: '60s', value: 60 }, { label: '90s', value: 90 }] },
+    { key: 'turns', label: 'Turns each', default: 6, options: [{ label: '4', value: 4 }, { label: '6', value: 6 }, { label: '8', value: 8 }, { label: '10', value: 10 }] },
+    { key: 'seconds', label: 'Time per turn', default: 90, options: [{ label: '60s', value: 60 }, { label: '90s', value: 90 }, { label: '2 min', value: 120 }] },
   ];
 
   start() {
-    this.round = 0;
-    this.nextRound();
+    this.board = Array.from({ length: SIZE }, () => Array(SIZE).fill(null));
+    this.bag = shuffle(Object.entries(COUNTS).flatMap(([l, n]) => Array(n).fill(l)));
+    this.racks = new Map();   // playerId -> [letters]
+    this.order = [];          // turn order
+    this.turnsTaken = new Map();
+    this.passes = 0;          // passes/swaps in a row
+    this.lastPlay = null;     // {name, words, score, cells}
+    this.feedback = new Map();
+    this.turnNum = 0;
+    for (const id of shuffle(this.connectedIds)) this.join(id);
+    this.current = -1;
+    this.nextTurn();
   }
 
-  nextRound() {
-    this.round++;
-    if (this.round > this.setting('rounds')) return this.finish();
-    let tiles, best;
-    do {
-      best = null;
-      const bag = [...BAG];
-      tiles = Array.from({ length: TILES }, () => bag.splice(Math.floor(Math.random() * bag.length), 1)[0]);
-      const v = tiles.filter(l => VOWELS.has(l)).length;
-      if (v < 2 || v > 4) continue;
-      best = bestWord(tiles);
-    } while (!best || best.word.length < 5);
-    this.tiles = tiles;
-    this.best = best;
-    this.words = new Map(); // id -> {word, score}
-    this.feedback = new Map();
-    this.phase = 'play';
-    this.setTimer(this.setting('seconds'), () => this.score());
+  join(id) {
+    if (this.racks.has(id)) return;
+    this.racks.set(id, []);
+    this.refill(id);
+    this.order.push(id);
+    this.turnsTaken.set(id, 0);
+  }
+
+  refill(id) {
+    const rack = this.racks.get(id);
+    while (rack.length < RACK && this.bag.length) rack.push(this.bag.pop());
+  }
+
+  get player() { return this.order[this.current]; }
+
+  nextTurn() {
+    for (const id of this.connectedIds) this.join(id); // latecomers get tiles and a turn
+    const limit = this.setting('turns');
+    const live = this.order.filter(id => this.room.player(id) && this.room.player(id).connected);
+    if (!live.length || live.every(id => this.turnsTaken.get(id) >= limit)) return this.finish();
+    if (this.passes >= live.length * 2) return this.finish(); // everyone is stuck
+    // The next connected player who still has turns left.
+    for (let k = 1; k <= this.order.length; k++) {
+      const i = (this.current + k) % this.order.length;
+      const id = this.order[i];
+      const p = this.room.player(id);
+      if (p && p.connected && this.turnsTaken.get(id) < limit) { this.current = i; break; }
+    }
+    this.turnNum++;
+    this.phase = 'turn';
+    this.feedback.delete(this.player);
+    this.setTimer(this.setting('seconds'), () => this.pass(this.player, 'ran out of time'));
+  }
+
+  endTurn(id) {
+    this.turnsTaken.set(id, this.turnsTaken.get(id) + 1);
+    // Used every tile and the bag is empty: game over.
+    if (!this.racks.get(id).length && !this.bag.length) return this.finish();
+    this.nextTurn();
+  }
+
+  play(id, value) {
+    const rack = this.racks.get(id);
+    if (!Array.isArray(value) || !value.length || value.length > rack.length) return this.feedback.set(id, 'Place some tiles first');
+    const used = new Set();
+    const placed = [];
+    for (const v of value) {
+      const i = Number(v && v.i), r = Number(v && v.r), c = Number(v && v.c);
+      if (![i, r, c].every(Number.isInteger) || i < 0 || i >= rack.length || used.has(i)) return this.feedback.set(id, 'Something went wrong. Try again');
+      used.add(i);
+      placed.push({ r, c, l: rack[i] });
+    }
+    const res = evaluate(this.board, placed);
+    if (res.error) return this.feedback.set(id, res.error);
+    for (const p of placed) this.board[p.r][p.c] = p.l;
+    this.racks.set(id, rack.filter((_, i) => !used.has(i)));
+    this.refill(id);
+    this.addScore(id, res.score);
+    this.passes = 0;
+    this.lastPlay = { name: this.name(id), words: res.words, bonus: res.bonus, score: res.score, cells: placed.map(p => [p.r, p.c]) };
+    this.endTurn(id);
+  }
+
+  swap(id) {
+    const rack = this.racks.get(id);
+    if (this.bag.length < rack.length) return this.feedback.set(id, 'Not enough tiles left in the bag to swap');
+    this.bag = shuffle([...this.bag, ...rack]);
+    this.racks.set(id, []);
+    this.refill(id);
+    this.passes++;
+    this.lastPlay = { name: this.name(id), swapped: true };
+    this.endTurn(id);
+  }
+
+  pass(id, why = 'passed') {
+    this.passes++;
+    this.lastPlay = { name: this.name(id), passed: why };
+    this.endTurn(id);
   }
 
   onAction(id, { type, value }) {
-    if (type !== 'word' || this.phase !== 'play') return;
-    const w = String(value || '').toLowerCase().replace(/[^a-z]/g, '');
-    let msg;
-    if (w.length < 2) msg = 'Use at least 2 tiles';
-    else if (!fits(w, this.tiles)) msg = 'You can only use your tiles';
-    else if (!dict.isWord(w)) msg = `"${w.toUpperCase()}" isn't a word`;
-    else {
-      const s = wordScore(w);
-      const prev = this.words.get(id);
-      if (!prev || s > prev.score) {
-        this.words.set(id, { word: w, score: s });
-        msg = `${w.toUpperCase()} = ${s} points! (new best)`;
-      } else {
-        msg = `${w.toUpperCase()} = ${s} points (best is still ${prev.word.toUpperCase()})`;
-      }
-    }
-    this.feedback.set(id, msg);
+    if (this.phase !== 'turn' || id !== this.player) return;
+    if (type === 'play') this.play(id, value);
+    else if (type === 'swap') this.swap(id);
+    else if (type === 'pass') this.pass(id);
+    else return;
     this.update();
   }
 
-  score() {
-    for (const [id, w] of this.words) this.addScore(id, w.score);
-    this.results = this.connectedIds
-      .map(id => ({ name: this.name(id), ...(this.words.get(id) || { word: '', score: 0 }) }))
-      .sort((a, b) => b.score - a.score);
-    this.phase = 'results';
-    this.setTimer(12, () => this.nextRound());
+  onPlayerLeave(id) {
+    if (this.phase === 'turn' && id === this.player) this.nextTurn(); // their turn is skipped
   }
 
-  onHostAction({ type }) {
-    if (type === 'next' && this.phase === 'results') this.nextRound();
+  // ---- views ----
+  boardView() {
+    return this.board.map((row, r) => row.map((l, c) => ({
+      l: l ? l.toUpperCase() : '',
+      v: l ? VALUES[l] : 0,
+      b: l ? null : (r === CENTER && c === CENTER && !this.lastPlay ? '★' : BONUS[r][c]),
+    })));
   }
 
-  hostControls() { return this.phase === 'results' ? [{ label: 'Next ▶', type: 'next' }] : []; }
-
-  tileList() {
-    return this.tiles.map(l => ({ l: l.toUpperCase(), v: VALUES[l] }));
+  rackView(id) {
+    return (this.racks.get(id) || []).map(l => ({ l: l.toUpperCase(), v: VALUES[l] }));
   }
 
   hostView() {
+    const limit = this.setting('turns');
     return {
       type: 'wordbuilder',
       phase: this.phase,
       timeLeft: this.timeLeft(),
-      round: this.round,
-      rounds: this.setting('rounds'),
-      tiles: this.tiles ? this.tileList() : [],
-      submitted: this.words ? this.words.size : 0,
-      results: this.phase === 'results' ? this.results : null,
-      best: this.phase === 'results' ? { word: this.best.word.toUpperCase(), score: this.best.score } : null,
+      num: this.turnNum,
+      board: this.boardView(),
+      player: this.player ? this.name(this.player) : null,
+      round: this.player ? Math.min(limit, this.turnsTaken.get(this.player) + 1) : limit,
+      rounds: limit,
+      bag: this.bag.length,
+      lastPlay: this.lastPlay,
     };
   }
 
   playerView(id) {
     if (this.phase === 'over') return this.overPlayerView(id);
-    if (this.phase === 'results') {
-      const mine = this.words.get(id);
-      return { screen: 'msg', title: `Round ${this.round} done!`, text: mine ? `Your best: ${mine.word.toUpperCase()} (${mine.score} points)` : 'No word this round.' };
-    }
-    const mine = this.words.get(id);
+    const mine = id === this.player;
+    const limit = this.setting('turns');
+    const left = limit - (this.turnsTaken.get(id) || 0);
     return {
-      screen: 'tiles',
-      key: 'tiles' + this.round,
-      title: `Round ${this.round} of ${this.setting('rounds')}`,
-      tiles: this.tileList(),
-      action: 'word',
-      feedback: this.feedback.get(id) || 'Tap tiles to spell a word',
-      best: mine ? `Your best: ${mine.word.toUpperCase()} (${mine.score})` : '',
+      screen: 'wordboard',
+      key: 'wb' + this.turnNum,
+      title: mine ? 'Your turn!' : `${this.name(this.player)}'s turn`,
+      text: mine ? 'Tap a tile, then a square. Tap a placed tile to take it back.'
+        : `Plan your next word. You have ${left} turn${left === 1 ? '' : 's'} left.`,
+      board: this.boardView(),
+      rack: this.rackView(id),
+      myTurn: mine,
+      canSwap: this.bag.length >= (this.racks.get(id) || []).length,
+      feedback: (mine && this.feedback.get(id)) || '',
     };
   }
 }
 
+WordBuilder.evaluate = evaluate; // for the tests
+WordBuilder.SIZE = SIZE;
 module.exports = WordBuilder;

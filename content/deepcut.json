@@ -44,6 +44,138 @@
     {
       "prompt": "Name a capital city in Europe",
       "answers": ["Paris", "London", "Rome", "Berlin", "Madrid", "Athens", "Amsterdam", "Vienna", "Dublin", "Moscow", "Lisbon", "Prague", "Brussels", "Stockholm", "Oslo", "Copenhagen", "Warsaw", "Budapest", "Helsinki", "Kyiv|Kiev", "Bern", "Reykjavik", "Edinburgh", "Belgrade", "Bucharest", "Sofia", "Zagreb", "Cardiff", "Bratislava", "Monaco", "Vatican City", "Luxembourg", "Ljubljana", "Tallinn", "Riga", "Vilnius", "Valletta", "Nicosia", "Belfast", "Tirana", "Minsk", "San Marino", "Sarajevo", "Skopje", "Podgorica", "Chisinau", "Andorra la Vella", "Vaduz", "Pristina"]
+    },
+    {
+      "prompt": "Name a vegetable",
+      "answers": ["Carrot", "Broccoli", "Potato", "Tomato", "Lettuce", "Onion", "Cucumber", "Corn", "Spinach", "Pepper|Bell pepper", "Celery", "Peas|Pea", "Green beans|Green bean", "Cabbage", "Cauliflower", "Garlic", "Mushroom", "Zucchini|Courgette", "Sweet potato", "Eggplant|Aubergine", "Asparagus", "Kale", "Pumpkin", "Radish", "Beet|Beetroot", "Brussels sprouts|Brussels sprout", "Squash", "Leek", "Artichoke", "Turnip", "Okra", "Parsnip", "Bok choy|Pak choi", "Shallot", "Arugula|Rocket", "Swiss chard|Chard", "Fennel", "Rutabaga|Swede", "Endive", "Watercress", "Jicama", "Kohlrabi", "Celeriac", "Daikon", "Salsify", "Romanesco", "Fiddlehead|Fiddleheads", "Samphire"]
+    },
+    {
+      "prompt": "Name a color",
+      "answers": ["Red", "Blue", "Green", "Yellow", "Black", "White", "Purple", "Orange", "Pink", "Brown", "Gray|Grey", "Gold", "Silver", "Navy", "Teal", "Beige", "Turquoise", "Maroon", "Violet", "Lavender", "Magenta", "Cyan", "Indigo", "Olive", "Tan", "Coral", "Burgundy", "Crimson", "Lime", "Peach", "Ivory", "Mint", "Mustard", "Scarlet", "Charcoal", "Aqua", "Salmon", "Khaki", "Lilac", "Plum", "Emerald", "Amber", "Fuchsia", "Mauve", "Ochre", "Periwinkle", "Chartreuse", "Taupe", "Vermilion", "Cerulean", "Sienna", "Puce", "Cobalt", "Mahogany", "Celadon", "Gamboge", "Wenge"]
+    },
+    {
+      "prompt": "Name a musical instrument",
+      "answers": ["Piano", "Guitar", "Drums|Drum", "Violin", "Flute", "Trumpet", "Saxophone", "Bass|Bass guitar", "Cello", "Clarinet", "Harp", "Trombone", "Ukulele", "Keyboard", "Harmonica", "Tuba", "Banjo", "Xylophone", "Accordion", "Recorder", "Oboe", "French horn|Horn", "Viola", "Tambourine", "Triangle", "Organ", "Bagpipes", "Double bass|Upright bass", "Mandolin", "Bassoon", "Synthesizer", "Cymbals|Cymbal", "Glockenspiel", "Bongos", "Sitar", "Marimba", "Piccolo", "Harpsichord", "Didgeridoo", "Kazoo", "Castanets", "Lute", "Theremin", "Steel drum|Steelpan", "Zither", "Dulcimer", "Balalaika", "Bouzouki", "Oud", "Erhu", "Shamisen", "Hurdy-gurdy", "Ocarina", "Kalimba", "Tabla", "Djembe", "Sousaphone", "Celesta", "Contrabassoon", "Shakuhachi"]
+    },
+    {
+      "prompt": "Name a country in Asia",
+      "answers": ["China", "Japan", "India", "South Korea|Korea", "Thailand", "Vietnam", "Indonesia", "Philippines", "Pakistan", "Malaysia", "Singapore", "North Korea", "Russia", "Iran", "Iraq", "Saudi Arabia", "Israel", "Turkey", "Afghanistan", "Nepal", "Bangladesh", "Sri Lanka", "Mongolia", "Cambodia", "Taiwan", "United Arab Emirates|UAE", "Qatar", "Syria", "Jordan", "Lebanon", "Myanmar|Burma", "Laos", "Kazakhstan", "Uzbekistan", "Kuwait", "Oman", "Yemen", "Bahrain", "Bhutan", "Maldives", "Brunei", "Kyrgyzstan", "Tajikistan", "Turkmenistan", "Georgia", "Armenia", "Azerbaijan", "East Timor|Timor-Leste"]
+    },
+    {
+      "prompt": "Name a car brand",
+      "answers": ["Toyota", "Ford", "Honda", "BMW", "Mercedes|Mercedes-Benz", "Chevrolet|Chevy", "Tesla", "Audi", "Volkswagen|VW", "Nissan", "Ferrari", "Lamborghini", "Porsche", "Hyundai", "Kia", "Jeep", "Subaru", "Mazda", "Dodge", "Lexus", "Volvo", "Jaguar", "Land Rover|Range Rover", "Cadillac", "Fiat", "Mitsubishi", "Bentley", "Rolls-Royce", "Buick", "GMC", "Chrysler", "Maserati", "Acura", "Infiniti", "Mini", "Peugeot", "Renault", "Bugatti", "Aston Martin", "McLaren", "Lincoln", "Alfa Romeo", "Citroen", "Skoda", "Seat", "Genesis", "Lotus", "Pagani", "Koenigsegg", "Rivian", "Lucid", "Dacia", "Polestar", "Lada", "Saab", "Pontiac", "Oldsmobile", "Tata", "Proton", "Spyker"]
+    },
+    {
+      "prompt": "Name a Greek god or goddess",
+      "answers": ["Zeus", "Poseidon", "Hades", "Athena", "Aphrodite", "Apollo", "Ares", "Hermes", "Hera", "Artemis", "Dionysus", "Demeter", "Hephaestus", "Persephone", "Eros", "Nike", "Hestia", "Gaia", "Kronos|Cronus", "Nemesis", "Pan", "Helios", "Selene", "Hypnos", "Nyx", "Eos", "Iris", "Hecate", "Thanatos", "Tyche", "Morpheus", "Eris", "Uranus|Ouranos", "Rhea", "Hebe", "Asclepius", "Themis", "Mnemosyne", "Boreas", "Aeolus", "Triton", "Nereus", "Eileithyia", "Harmonia", "Ananke", "Erebus", "Hemera"]
+    },
+    {
+      "prompt": "Name a bird",
+      "answers": ["Eagle", "Parrot", "Penguin", "Owl", "Pigeon", "Chicken", "Duck", "Flamingo", "Crow", "Robin", "Hawk", "Seagull|Gull", "Ostrich", "Swan", "Peacock", "Hummingbird", "Sparrow", "Falcon", "Turkey", "Goose", "Woodpecker", "Cardinal", "Blue jay|Jay", "Toucan", "Pelican", "Vulture", "Stork", "Heron", "Canary", "Raven", "Dove", "Kiwi", "Emu", "Finch", "Magpie", "Puffin", "Albatross", "Starling", "Crane", "Kingfisher", "Condor", "Swallow", "Wren", "Cockatoo", "Macaw", "Roadrunner", "Osprey", "Egret", "Ibis", "Cassowary", "Oriole", "Kestrel", "Nightingale", "Lyrebird", "Hoopoe", "Shoebill", "Kakapo", "Bowerbird", "Hoatzin", "Potoo"]
+    },
+    {
+      "prompt": "Name an Olympic sport",
+      "answers": ["Swimming", "Gymnastics", "Track and field|Athletics", "Basketball", "Soccer|Football", "Tennis", "Volleyball", "Boxing", "Diving", "Cycling", "Wrestling", "Figure skating", "Skiing", "Ice hockey|Hockey", "Snowboarding", "Rowing", "Fencing", "Archery", "Judo", "Weightlifting", "Table tennis|Ping pong", "Badminton", "Golf", "Sailing", "Taekwondo", "Equestrian", "Shooting", "Handball", "Water polo", "Bobsled|Bobsleigh", "Curling", "Speed skating", "Triathlon", "Canoeing|Kayaking", "Field hockey", "Luge", "Biathlon", "Rugby|Rugby sevens", "Skateboarding", "Surfing", "Sport climbing|Climbing", "Skeleton", "Synchronized swimming|Artistic swimming", "Modern pentathlon", "Trampoline", "Breaking|Breakdancing", "Nordic combined", "Ski jumping"]
+    },
+    {
+      "prompt": "Name a dinosaur",
+      "answers": ["Tyrannosaurus|T-Rex|T Rex", "Triceratops", "Velociraptor|Raptor", "Stegosaurus", "Brachiosaurus", "Brontosaurus", "Spinosaurus", "Pterodactyl|Pteranodon", "Diplodocus", "Ankylosaurus", "Allosaurus", "Parasaurolophus", "Iguanodon", "Apatosaurus", "Dilophosaurus", "Pachycephalosaurus", "Carnotaurus", "Giganotosaurus", "Gallimimus", "Compsognathus", "Archaeopteryx", "Argentinosaurus", "Deinonychus", "Utahraptor", "Oviraptor", "Baryonyx", "Therizinosaurus", "Microraptor", "Edmontosaurus", "Maiasaura", "Protoceratops", "Corythosaurus", "Megalosaurus", "Troodon", "Styracosaurus", "Coelophysis", "Sauropelta", "Herrerasaurus", "Kentrosaurus", "Amargasaurus", "Nigersaurus", "Mamenchisaurus", "Dreadnoughtus", "Patagotitan", "Yutyrannus", "Nothronychus"]
+    },
+    {
+      "prompt": "Name a type of cheese",
+      "answers": ["Cheddar", "Mozzarella", "Parmesan", "Swiss", "American", "Brie", "Feta", "Gouda", "Blue cheese|Blue", "Provolone", "Cream cheese", "Cottage cheese", "Monterey Jack|Jack", "Ricotta", "Pepper Jack", "Colby", "Camembert", "Goat cheese|Chevre", "Gruyere", "Mascarpone", "Havarti", "Halloumi", "Muenster|Munster", "Roquefort", "Gorgonzola", "Manchego", "Emmental|Emmentaler", "Stilton", "Burrata", "Paneer", "Edam", "Asiago", "Pecorino", "Fontina", "Queso fresco", "Limburger", "Wensleydale", "Raclette", "Taleggio", "Comte", "Jarlsberg", "Red Leicester", "Double Gloucester", "Port Salut", "Reblochon", "Epoisses", "Caciocavallo", "Casu marzu", "Mimolette", "Stinking Bishop"]
+    },
+    {
+      "prompt": "Name a programming language",
+      "answers": ["Python", "JavaScript", "Java", "C++", "C", "HTML", "C#|C sharp", "SQL", "PHP", "Ruby", "Swift", "Go|Golang", "Kotlin", "TypeScript", "Rust", "R", "Scratch", "Assembly", "Perl", "MATLAB", "Visual Basic|VB", "Lua", "Dart", "Scala", "Objective-C", "Haskell", "Fortran", "COBOL", "Pascal", "BASIC", "Lisp", "Julia", "Elixir", "Erlang", "Clojure", "F#|F sharp", "Groovy", "Prolog", "Smalltalk", "OCaml", "Zig", "Ada", "Elm", "Crystal", "Nim", "Racket", "Scheme", "APL", "Forth", "Brainfuck", "Simula", "ALGOL"]
+    },
+    {
+      "prompt": "Name a play by Shakespeare",
+      "answers": ["Romeo and Juliet", "Hamlet", "Macbeth", "Othello", "A Midsummer Night's Dream|Midsummer Night's Dream", "King Lear", "Julius Caesar", "The Tempest|Tempest", "Much Ado About Nothing", "Twelfth Night", "The Merchant of Venice|Merchant of Venice", "The Taming of the Shrew|Taming of the Shrew", "As You Like It", "Richard III", "Antony and Cleopatra", "Henry V", "The Comedy of Errors|Comedy of Errors", "The Winter's Tale|Winter's Tale", "Henry IV", "Titus Andronicus", "Coriolanus", "Richard II", "The Two Gentlemen of Verona|Two Gentlemen of Verona", "Measure for Measure", "All's Well That Ends Well", "The Merry Wives of Windsor|Merry Wives of Windsor", "Love's Labour's Lost", "Troilus and Cressida", "Cymbeline", "Timon of Athens", "Pericles", "Henry VI", "Henry VIII", "King John", "The Two Noble Kinsmen|Two Noble Kinsmen"]
+    },
+    {
+      "prompt": "Name a shape of pasta",
+      "answers": ["Spaghetti", "Penne", "Macaroni", "Lasagna|Lasagne", "Fettuccine", "Ravioli", "Linguine", "Rigatoni", "Fusilli", "Farfalle|Bow tie|Bowtie", "Tortellini", "Rotini", "Angel hair|Capellini", "Ziti", "Orzo", "Gnocchi", "Shells|Conchiglie", "Tagliatelle", "Pappardelle", "Cannelloni", "Manicotti", "Orecchiette", "Bucatini", "Vermicelli", "Ditalini", "Cavatappi", "Gemelli", "Campanelle", "Radiatori", "Paccheri", "Tortelloni", "Agnolotti", "Strozzapreti", "Trofie", "Casarecce", "Mafaldine", "Cavatelli", "Stelline", "Anelli", "Fregola", "Pici", "Lumache", "Garganelli", "Corzetti", "Lorighittas", "Su filindeu"]
+    },
+    {
+      "prompt": "Name a breed of cat",
+      "answers": ["Siamese", "Persian", "Maine Coon", "Ragdoll", "Bengal", "Sphynx", "British Shorthair", "Scottish Fold", "Russian Blue", "Abyssinian", "American Shorthair", "Birman", "Himalayan", "Siberian", "Norwegian Forest Cat|Norwegian Forest", "Exotic Shorthair", "Burmese", "Devon Rex", "Cornish Rex", "Savannah", "Oriental|Oriental Shorthair", "Manx", "Tonkinese", "Egyptian Mau", "Ragamuffin", "Turkish Angora", "Turkish Van", "Balinese", "Somali", "Ocicat", "Bombay", "Chartreux", "Munchkin", "Selkirk Rex", "LaPerm", "Korat", "Havana Brown", "Singapura", "American Curl", "Japanese Bobtail", "Toyger", "Nebelung", "Peterbald", "Lykoi", "Sokoke", "Kurilian Bobtail", "Khao Manee"]
+    },
+    {
+      "prompt": "Name a type of tree",
+      "answers": ["Oak", "Pine", "Maple", "Palm", "Birch", "Apple", "Willow", "Cherry", "Redwood", "Spruce", "Fir", "Cedar", "Elm", "Ash", "Cypress", "Sequoia", "Magnolia", "Walnut", "Beech", "Poplar", "Aspen", "Eucalyptus", "Hickory", "Dogwood", "Sycamore", "Chestnut", "Olive", "Juniper", "Banyan", "Baobab", "Hemlock", "Larch", "Yew", "Mahogany", "Teak", "Sassafras", "Alder", "Linden|Lime tree", "Hawthorn", "Rowan", "Ginkgo", "Acacia", "Hornbeam", "Tamarind", "Jacaranda", "Catalpa", "Wollemi pine", "Dragon blood tree", "Monkey puzzle"]
+    },
+    {
+      "prompt": "Name a flower",
+      "answers": ["Rose", "Tulip", "Sunflower", "Daisy", "Lily", "Orchid", "Daffodil", "Lavender", "Carnation", "Lotus", "Dandelion", "Poppy", "Iris", "Hibiscus", "Marigold", "Violet", "Peony", "Jasmine", "Chrysanthemum|Mum", "Hydrangea", "Lilac", "Gardenia", "Magnolia", "Cherry blossom", "Petunia", "Azalea", "Begonia", "Pansy", "Zinnia", "Geranium", "Snapdragon", "Gerbera", "Camellia", "Dahlia", "Lily of the valley", "Foxglove", "Bluebell", "Forget-me-not", "Morning glory", "Freesia", "Gladiolus", "Anemone", "Amaryllis", "Ranunculus", "Protea", "Edelweiss", "Bird of paradise", "Hellebore", "Corpse flower|Rafflesia", "Snowdrop", "Cosmos", "Lisianthus", "Columbine", "Fritillary", "Trillium"]
+    },
+    {
+      "prompt": "Name a spice or herb",
+      "answers": ["Pepper|Black pepper", "Cinnamon", "Basil", "Oregano", "Garlic", "Paprika", "Cumin", "Ginger", "Parsley", "Rosemary", "Thyme", "Chili|Chili powder|Chilli", "Turmeric", "Mint", "Nutmeg", "Cilantro|Coriander", "Dill", "Sage", "Bay leaf|Bay", "Cayenne", "Curry|Curry powder", "Vanilla", "Cloves|Clove", "Saffron", "Chives", "Mustard", "Cardamom", "Allspice", "Fennel", "Tarragon", "Anise|Star anise", "Lemongrass", "Marjoram", "Sumac", "Fenugreek", "Caraway", "Za'atar|Zaatar", "Asafoetida", "Mace", "Juniper", "Galangal", "Sichuan pepper|Szechuan pepper", "Nigella", "Ajwain", "Lovage", "Epazote", "Grains of paradise", "Annatto", "Mahlab"]
+    },
+    {
+      "prompt": "Name a capital city in Asia",
+      "answers": ["Tokyo", "Beijing", "Seoul", "Bangkok", "New Delhi|Delhi", "Manila", "Hanoi", "Jakarta", "Kuala Lumpur", "Singapore", "Taipei", "Kabul", "Islamabad", "Tehran", "Baghdad", "Riyadh", "Kathmandu", "Dhaka", "Doha", "Abu Dhabi", "Jerusalem", "Ankara", "Pyongyang", "Phnom Penh", "Ulaanbaatar|Ulan Bator", "Kuwait City", "Amman", "Beirut", "Damascus", "Muscat", "Colombo|Sri Jayawardenepura Kotte", "Vientiane", "Naypyidaw|Nay Pyi Taw", "Tashkent", "Astana|Nur-Sultan", "Bishkek", "Dushanbe", "Ashgabat", "Male", "Thimphu", "Manama", "Sanaa", "Bandar Seri Begawan", "Dili", "Tbilisi", "Yerevan", "Baku"]
+    },
+    {
+      "prompt": "Name a US president",
+      "answers": ["George Washington|Washington", "Abraham Lincoln|Lincoln", "Barack Obama|Obama", "Donald Trump|Trump", "Joe Biden|Biden", "John F. Kennedy|JFK|Kennedy", "Franklin D. Roosevelt|FDR|Franklin Roosevelt", "Thomas Jefferson|Jefferson", "Ronald Reagan|Reagan", "Theodore Roosevelt|Teddy Roosevelt", "Bill Clinton|Clinton", "George W. Bush", "Richard Nixon|Nixon", "Jimmy Carter|Carter", "George H. W. Bush", "Dwight D. Eisenhower|Eisenhower|Ike", "Harry Truman|Truman", "Lyndon B. Johnson|LBJ", "John Adams", "Andrew Jackson|Jackson", "James Madison|Madison", "Gerald Ford|Ford", "Ulysses S. Grant|Grant", "Woodrow Wilson|Wilson", "James Monroe|Monroe", "John Quincy Adams", "Herbert Hoover|Hoover", "Calvin Coolidge|Coolidge", "William McKinley|McKinley", "William Howard Taft|Taft", "Andrew Johnson", "Warren G. Harding|Harding", "James K. Polk|Polk", "Grover Cleveland|Cleveland", "Martin Van Buren|Van Buren", "Zachary Taylor", "William Henry Harrison", "Benjamin Harrison", "James Buchanan|Buchanan", "Franklin Pierce|Pierce", "John Tyler|Tyler", "Rutherford B. Hayes|Hayes", "James Garfield|Garfield", "Chester A. Arthur|Chester Arthur", "Millard Fillmore|Fillmore"]
+    },
+    {
+      "prompt": "Name a currency",
+      "answers": ["Dollar|US dollar", "Euro", "Pound|British pound|Pound sterling", "Yen", "Peso", "Rupee", "Yuan|Renminbi", "Franc|Swiss franc", "Ruble|Rouble", "Won", "Real", "Rand", "Krona", "Krone", "Lira", "Dinar", "Shekel", "Baht", "Dirham", "Riyal", "Rial", "Ringgit", "Dong", "Zloty", "Forint", "Koruna", "Rupiah", "Lev", "Leu", "Hryvnia", "Naira", "Shilling", "Kwacha", "Birr", "Cedi", "Taka", "Tenge", "Som", "Lari", "Dram", "Manat", "Kyat", "Kip", "Riel", "Tugrik", "Pula", "Lilangeni", "Ngultrum", "Pa'anga", "Vatu", "Ouguiya"]
+    },
+    {
+      "prompt": "Name an insect",
+      "answers": ["Ant", "Bee", "Butterfly", "Fly", "Mosquito", "Beetle", "Ladybug|Ladybird", "Grasshopper", "Dragonfly", "Cockroach|Roach", "Moth", "Wasp", "Cricket", "Firefly|Lightning bug", "Termite", "Flea", "Caterpillar", "Hornet", "Praying mantis|Mantis", "Gnat", "Louse|Lice", "Stick insect|Walking stick", "Bumblebee", "Cicada", "Earwig", "Silverfish", "Aphid", "Weevil", "Stink bug", "Bed bug|Bedbug", "Damselfly", "Katydid", "Locust", "Scarab", "Boll weevil", "Lacewing", "Mayfly", "Caddisfly", "Leafhopper", "Thrips", "Stonefly", "Scorpionfly", "Snakefly", "Antlion", "Treehopper", "Webspinner", "Bristletail"]
+    },
+    {
+      "prompt": "Name an organ in the human body",
+      "answers": ["Heart", "Brain", "Lungs|Lung", "Liver", "Stomach", "Kidneys|Kidney", "Skin", "Intestines|Intestine|Small intestine|Large intestine|Colon", "Pancreas", "Bladder", "Eyes|Eye", "Appendix", "Spleen", "Gallbladder", "Thyroid", "Tongue", "Esophagus", "Uterus|Womb", "Ovaries|Ovary", "Prostate", "Tonsils|Tonsil", "Adrenal glands|Adrenal gland", "Larynx|Voice box", "Trachea|Windpipe", "Pituitary gland|Pituitary", "Thymus", "Pineal gland|Pineal", "Diaphragm", "Duodenum", "Rectum", "Hypothalamus", "Cerebellum", "Lymph nodes|Lymph node", "Parathyroid", "Epiglottis", "Pharynx", "Ureter", "Urethra", "Cochlea", "Mesentery", "Interstitium"]
+    },
+    {
+      "prompt": "Name a style of dance",
+      "answers": ["Ballet", "Hip hop", "Salsa", "Tap", "Tango", "Waltz", "Breakdancing|Breaking", "Jazz", "Swing", "Ballroom", "Contemporary", "Line dancing", "Belly dance|Belly dancing", "Flamenco", "Disco", "Square dance|Square dancing", "Cha-cha|Cha cha", "Foxtrot", "Irish dance|Irish dancing", "Polka", "Samba", "Twerking", "Rumba", "Bachata", "Merengue", "Lindy hop", "Charleston", "Jive", "Hula", "Krumping", "Voguing|Vogue", "Quickstep", "Paso doble", "Bollywood", "Capoeira", "Zumba", "Popping", "Locking", "Mambo", "Kathak", "Bharatanatyam", "Haka", "Clogging", "Butoh", "Kizomba", "Zouk", "Polonaise", "Mazurka", "Sardana", "Morris dance|Morris dancing", "Tarantella"]
+    },
+    {
+      "prompt": "Name a word that rhymes with LIGHT",
+      "answers": ["Night", "Bright", "Right", "Kite", "White", "Fight", "Bite", "Write", "Sight", "Tight", "Might", "Flight", "Height", "Site", "Quite", "Delight", "Polite", "Invite", "Knight", "Fright", "Spite", "Plight", "Slight", "Blight", "Mite", "Rite", "Trite", "Smite", "Sprite", "Excite", "Ignite", "Unite", "Despite", "Tonight", "Midnight", "Recite", "Termite", "Dynamite", "Satellite", "Appetite", "Erudite", "Parasite", "Acolyte", "Troglodyte", "Bedight", "Anthracite", "Recondite"]
+    },
+    {
+      "prompt": "Name a type of bread",
+      "answers": ["White bread|White", "Whole wheat|Wheat", "Sourdough", "Bagel", "Baguette", "Croissant", "Rye", "Pita", "Naan", "Tortilla", "Brioche", "Ciabatta", "Focaccia", "Cornbread", "English muffin", "Pretzel", "Multigrain", "Biscuit", "Challah", "Banana bread", "Garlic bread", "Flatbread", "Pumpernickel", "Roll|Dinner roll", "Bun", "Soda bread", "Matzo|Matzah", "Brown bread", "Lavash", "Chapati", "Roti", "Crumpet", "Scone", "Babka", "Stollen", "Panettone", "Injera", "Arepa", "Bao", "Paratha", "Pandesal|Pan de sal", "Fougasse", "Lefse", "Bammy", "Pide", "Simit", "Kulich", "Barmbrack", "Bialy", "Pan de muerto"]
+    },
+    {
+      "prompt": "Name a constellation",
+      "answers": ["Orion", "Ursa Major", "Ursa Minor", "Cassiopeia", "Leo", "Scorpius|Scorpio", "Gemini", "Taurus", "Aries", "Cancer", "Virgo", "Libra", "Sagittarius", "Capricornus|Capricorn", "Aquarius", "Pisces", "Draco", "Pegasus", "Andromeda", "Cygnus", "Lyra", "Perseus", "Hercules", "Canis Major", "Southern Cross|Crux", "Aquila", "Centaurus", "Cepheus", "Bootes", "Auriga", "Hydra", "Phoenix", "Canis Minor", "Corona Borealis", "Delphinus", "Ophiuchus", "Lepus", "Monoceros", "Eridanus", "Cetus", "Columba", "Carina", "Vela", "Puppis", "Lynx", "Camelopardalis", "Fornax", "Sculptor", "Microscopium", "Antlia", "Chamaeleon", "Mensa", "Octans"]
+    },
+    {
+      "prompt": "Name a province or territory of Canada",
+      "answers": ["Ontario", "Quebec", "British Columbia|BC", "Alberta", "Nova Scotia", "Manitoba", "Saskatchewan", "Newfoundland and Labrador|Newfoundland", "New Brunswick", "Prince Edward Island|PEI", "Yukon", "Nunavut", "Northwest Territories"]
+    },
+    {
+      "prompt": "Name a gemstone",
+      "answers": ["Diamond", "Ruby", "Emerald", "Sapphire", "Pearl", "Amethyst", "Opal", "Topaz", "Jade", "Turquoise", "Garnet", "Aquamarine", "Onyx", "Quartz", "Peridot", "Citrine", "Moonstone", "Amber", "Tanzanite", "Jasper", "Lapis lazuli|Lapis", "Tourmaline", "Obsidian", "Agate", "Zircon", "Malachite", "Alexandrite", "Spinel", "Tiger's eye|Tigers eye", "Bloodstone", "Morganite", "Coral", "Carnelian", "Iolite", "Kunzite", "Labradorite", "Chrysoberyl", "Sunstone", "Rhodochrosite", "Sodalite", "Larimar", "Benitoite", "Painite", "Taaffeite", "Grandidierite", "Musgravite", "Red beryl|Bixbite"]
+    },
+    {
+      "prompt": "Name a kitchen utensil",
+      "answers": ["Spoon", "Fork", "Knife", "Spatula", "Whisk", "Ladle", "Tongs", "Peeler", "Can opener", "Grater", "Rolling pin", "Colander", "Measuring cup", "Cutting board", "Strainer|Sieve", "Scissors|Kitchen shears", "Bottle opener", "Pizza cutter", "Mixing bowl", "Garlic press", "Masher|Potato masher", "Corkscrew", "Skewer", "Funnel", "Meat thermometer|Thermometer", "Pastry brush", "Ice cream scoop|Scoop", "Zester|Microplane", "Mortar and pestle|Mortar|Pestle", "Melon baller", "Salad spinner", "Sifter", "Baster", "Mandoline", "Rasp", "Mezzaluna", "Spider|Spider strainer", "Fish slice", "Dough scraper|Bench scraper", "Chinois", "Tamis", "Spurtle", "Egg separator", "Cherry pitter", "Apple corer", "Lemon squeezer|Citrus press", "Butter curler"]
+    },
+    {
+      "prompt": "Name a fish",
+      "answers": ["Salmon", "Tuna", "Shark", "Goldfish", "Cod", "Trout", "Clownfish", "Catfish", "Bass", "Swordfish", "Tilapia", "Sardine", "Piranha", "Pufferfish|Blowfish", "Halibut", "Anchovy", "Mackerel", "Carp", "Herring", "Eel", "Stingray", "Marlin", "Barracuda", "Haddock", "Snapper|Red snapper", "Perch", "Pike", "Mahi-mahi|Mahi mahi", "Flounder", "Betta", "Guppy", "Angelfish", "Sole", "Seahorse", "Koi", "Grouper", "Sturgeon", "Anglerfish", "Lionfish", "Walleye", "Sunfish|Mola", "Monkfish", "Turbot", "Wahoo", "Arapaima", "Coelacanth", "Hagfish", "Lamprey", "Oarfish", "Mudskipper", "Blobfish", "Barreleye", "Sarcastic fringehead"]
+    },
+    {
+      "prompt": "Name a shape",
+      "answers": ["Circle", "Square", "Triangle", "Rectangle", "Star", "Heart", "Oval", "Diamond", "Pentagon", "Hexagon", "Octagon", "Rhombus", "Trapezoid|Trapezium", "Cube", "Sphere", "Cylinder", "Pyramid", "Cone", "Parallelogram", "Crescent", "Ellipse", "Semicircle", "Heptagon", "Kite", "Arrow", "Cross", "Prism", "Decagon", "Nonagon", "Torus", "Polygon", "Spiral", "Dodecagon", "Tetrahedron", "Octahedron", "Dodecahedron", "Icosahedron", "Hendecagon", "Annulus", "Lune", "Deltoid", "Rhomboid", "Trefoil", "Reuleaux triangle", "Gomboc", "Oloid", "Superellipse", "Hypercube|Tesseract", "Mobius strip|Moebius strip"]
+    },
+    {
+      "prompt": "Name a sea or ocean",
+      "answers": ["Pacific Ocean|Pacific", "Atlantic Ocean|Atlantic", "Indian Ocean|Indian", "Arctic Ocean|Arctic", "Mediterranean Sea|Mediterranean", "Caribbean Sea|Caribbean", "Southern Ocean|Antarctic Ocean", "Red Sea", "Dead Sea", "Black Sea", "Caspian Sea", "North Sea", "Baltic Sea", "South China Sea", "Arabian Sea", "Gulf of Mexico", "Bering Sea", "Sea of Japan|East Sea", "Aegean Sea", "Adriatic Sea", "Coral Sea", "Tasman Sea", "Yellow Sea", "Ionian Sea", "Irish Sea", "Sargasso Sea", "East China Sea", "Philippine Sea", "Persian Gulf", "Barents Sea", "Norwegian Sea", "Weddell Sea", "Ross Sea", "Labrador Sea", "Sea of Okhotsk", "Tyrrhenian Sea", "Ligurian Sea", "Andaman Sea", "Java Sea", "Celebes Sea", "Sulu Sea", "Kara Sea", "Laptev Sea", "Beaufort Sea", "Chukchi Sea", "Banda Sea", "Sea of Azov", "Sea of Marmara", "Alboran Sea", "Bismarck Sea", "Scotia Sea", "Amundsen Sea"]
+    },
+    {
+      "prompt": "Name a language",
+      "answers": ["English", "Spanish", "French", "Chinese|Mandarin", "German", "Japanese", "Arabic", "Italian", "Russian", "Portuguese", "Hindi", "Korean", "Dutch", "Greek", "Swedish", "Latin", "Turkish", "Hebrew", "Polish", "Vietnamese", "Thai", "Cantonese", "Bengali", "Urdu", "Persian|Farsi", "Swahili", "Tagalog|Filipino", "Indonesian", "Norwegian", "Danish", "Finnish", "Ukrainian", "Irish|Gaelic", "Welsh", "Punjabi", "Tamil", "Hungarian", "Czech", "Romanian", "Malay", "Zulu", "Afrikaans", "Icelandic", "Esperanto", "Yoruba", "Navajo", "Basque", "Quechua", "Maori", "Amharic", "Hawaiian", "Tibetan", "Catalan", "Sanskrit", "Yiddish", "Cherokee", "Khmer", "Mongolian", "Inuktitut", "Faroese", "Ainu", "Sami", "Manx", "Cornish"]
     }
   ]
 }

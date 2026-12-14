@@ -11,7 +11,8 @@ if (session && urlCode && session.code !== urlCode) {
   localStorage.removeItem(SESSION_KEY);
 }
 let lastRenderKey = null;
-let tileState = { key: null }; // Word Builder picks, kept across re-renders
+let tracePath = { key: null, path: [] }; // Word Grid: squares swiped so far
+let boardState = { key: null }; // Word Builder: tiles placed this turn, before Play
 let lastScreenKey = null;
 let avatarResent = false;
 
@@ -190,7 +191,8 @@ function render(s) {
   if (key === lastRenderKey) return; // nothing changed (except the timer)
   lastRenderKey = key;
   if (g.screen !== 'draw') padKey = null; // next drawing starts on a blank pad
-  if (g.screen !== 'tiles') tileState = { key: null };
+  if (g.screen !== 'trace') tracePath = { key: null, path: [] };
+  if (g.screen !== 'wordboard') boardState = { key: null };
 
   // keep whatever the player was typing
   const oldInput = document.getElementById('guess');
@@ -344,36 +346,149 @@ const SCREENS = {
     };
   },
 
-  // Letter tiles: tap tiles to spell a word, then submit.
-  tiles(el, g) {
-    if (tileState.key !== g.key) tileState = { key: g.key, order: g.tiles.map((_, i) => i), picked: [] };
-    const order = tileState.order;  // display order (can be shuffled)
-    const picked = tileState.picked; // indexes into g.tiles, in spelling order
+  // Word Grid: swipe across touching letters to spell a word; letting go sends it.
+  // Tapping works too: tap letters one by one, then Send.
+  trace(el, g) {
+    if (tracePath.key !== g.key) tracePath = { key: g.key, path: [] };
+    const size = g.grid.length;
+    const cells = g.grid.flat();
+    const touching = (a, b) => a !== b && Math.abs(Math.floor(a / size) - Math.floor(b / size)) <= 1 && Math.abs(a % size - b % size) <= 1;
+    el.innerHTML = `
+      <h2>${esc(g.title)}</h2>
+      <div class="tword traceword" id="tw"></div>
+      <div class="lgrid trace" id="tg" style="grid-template-columns:repeat(${size},1fr)">
+        ${cells.map((c, i) => `<div data-i="${i}">${esc(c)}</div>`).join('')}
+      </div>
+      <div class="tools">
+        <button class="size" id="trClear">Clear</button>
+        <button class="big" id="trSend">Send</button>
+      </div>
+      <p class="feedback">${esc(g.feedback)}</p>
+      <p class="muted">${g.list.length} word${g.list.length === 1 ? '' : 's'}${g.list.length ? ': ' + esc(g.list.join(', ')) : ''}</p>`;
+    const gridEl = document.getElementById('tg');
+    const cellEls = [...gridEl.children];
+    const path = tracePath.path;
+    const show = () => {
+      cellEls.forEach((c, i) => {
+        c.classList.toggle('on', path.includes(i));
+        c.classList.toggle('last', path[path.length - 1] === i);
+      });
+      document.getElementById('tw').textContent = path.map(i => cells[i]).join('') || ' ';
+      document.getElementById('trSend').disabled = path.length < 3;
+    };
+    const submit = () => {
+      if (path.length >= 3) send(g.action, [...path]);
+      path.length = 0;
+      show();
+    };
+    // Which square is under the finger? Only counts near a square's middle, so a
+    // diagonal swipe doesn't clip the squares beside it.
+    const cellAt = (x, y) => {
+      for (let i = 0; i < cellEls.length; i++) {
+        const r = cellEls[i].getBoundingClientRect();
+        const dx = x - (r.left + r.width / 2), dy = y - (r.top + r.height / 2);
+        if (Math.hypot(dx, dy) < r.width * 0.42) return i;
+      }
+      return -1;
+    };
+    // Add a square to the path; going back onto the previous square undoes the last one.
+    const step = (i) => {
+      if (i < 0) return false;
+      const last = path[path.length - 1];
+      if (i === last) return false;
+      if (path.length >= 2 && i === path[path.length - 2]) { path.pop(); return true; }
+      if (path.includes(i)) return false;
+      if (path.length && !touching(last, i)) return false;
+      path.push(i);
+      if (navigator.vibrate) navigator.vibrate(8);
+      return true;
+    };
+    let down = false, moved = false;
+    gridEl.onpointerdown = (e) => {
+      e.preventDefault();
+      const i = cellAt(e.clientX, e.clientY);
+      if (i < 0) return;
+      gridEl.setPointerCapture(e.pointerId);
+      down = true;
+      moved = false;
+      const last = path[path.length - 1];
+      if (path.length && i === last) { submit(); down = false; return; } // tap the last letter again = send
+      if (path.length && !touching(last, i)) path.length = 0;            // a fresh start somewhere else
+      step(i);
+      show();
+    };
+    gridEl.onpointermove = (e) => {
+      if (!down) return;
+      e.preventDefault();
+      if (step(cellAt(e.clientX, e.clientY))) { moved = true; show(); }
+    };
+    gridEl.onpointerup = gridEl.onpointercancel = () => {
+      if (!down) return;
+      down = false;
+      if (moved) submit(); // a swipe: send it straight away
+    };
+    document.getElementById('trClear').onclick = () => { path.length = 0; show(); };
+    document.getElementById('trSend').onclick = submit;
+    show();
+  },
+
+  // Word Builder: the shared board plus your own tiles. On your turn, tap a tile
+  // then a square to place it (tap a placed tile to take it back), then Play.
+  wordboard(el, g) {
+    if (boardState.key !== g.key || boardState.rackLen !== g.rack.length) {
+      boardState = { key: g.key, rackLen: g.rack.length, order: g.rack.map((_, i) => i), placed: [], sel: null };
+    }
+    const st = boardState;
+    let drawn = false;
     const draw = () => {
+      if (drawn) el.classList.remove('enter'); // a tap redraws: don't replay the entrance animation
+      drawn = true;
+      const placedAt = (r, c) => st.placed.find(p => p.r === r && p.c === c);
+      const cells = g.board.map((row, r) => row.map((x, c) => {
+        const p = placedAt(r, c);
+        if (p) return `<button class="wbc tile new" data-r="${r}" data-c="${c}">${g.rack[p.i].l}<sub>${g.rack[p.i].v}</sub></button>`;
+        if (x.l) return `<div class="wbc tile">${x.l}<sub>${x.v}</sub></div>`;
+        return `<button class="wbc ${x.b ? 'b' + x.b.replace('★', 'S') : ''}" data-r="${r}" data-c="${c}" ${g.myTurn ? '' : 'disabled'}>${x.b || ''}</button>`;
+      }).join('')).join('');
       el.innerHTML = `
         <h2>${esc(g.title)}</h2>
-        <div class="tword">${picked.length
-          ? picked.map(i => `<span class="tile">${g.tiles[i].l}<sub>${g.tiles[i].v}</sub></span>`).join('')
-          : '<span class="muted">Tap tiles below</span>'}</div>
-        <div class="track">${order.map(i => `<button class="tile" data-i="${i}" ${picked.includes(i) ? 'disabled' : ''}>
-          ${g.tiles[i].l}<sub>${g.tiles[i].v}</sub></button>`).join('')}</div>
-        <div class="tools">
-          <button class="size" id="tBack">&larr; Undo</button>
-          <button class="size" id="tClear">Clear</button>
-          <button class="size" id="tShuffle">Shuffle</button>
-        </div>
-        <button class="big" id="tSubmit" ${picked.length < 2 ? 'disabled' : ''}>Submit word</button>
-        <p class="feedback">${esc(g.feedback)}</p>
-        <p class="muted">${esc(g.best)}</p>`;
-      el.querySelectorAll('.track .tile').forEach(b => { b.onclick = () => { picked.push(Number(b.dataset.i)); draw(); }; });
-      document.getElementById('tBack').onclick = () => { picked.pop(); draw(); };
-      document.getElementById('tClear').onclick = () => { picked.length = 0; draw(); };
-      document.getElementById('tShuffle').onclick = () => { order.sort(() => Math.random() - 0.5); draw(); };
-      document.getElementById('tSubmit').onclick = () => {
-        send(g.action, picked.map(i => g.tiles[i].l).join(''));
-        picked.length = 0;
-        draw();
-      };
+        <div class="wboard phoneboard" style="grid-template-columns:repeat(${g.board.length},1fr)">${cells}</div>
+        <div class="track rack">${st.order.map(i => {
+          const used = st.placed.some(p => p.i === i);
+          return `<button class="tile ${st.sel === i ? 'sel' : ''}" data-i="${i}" ${used ? 'disabled' : ''}>${g.rack[i].l}<sub>${g.rack[i].v}</sub></button>`;
+        }).join('')}</div>
+        <p class="feedback">${esc(g.feedback || '')}</p>
+        ${g.myTurn ? `
+          <button class="big" id="wbPlay" ${st.placed.length ? '' : 'disabled'}>Play word</button>
+          <div class="tools">
+            <button class="size" id="wbBack">Take back</button>
+            <button class="size" id="wbShuffle">Shuffle</button>
+            <button class="size" id="wbSwap" ${g.canSwap ? '' : 'disabled'}>Swap all</button>
+            <button class="size" id="wbPass">Pass</button>
+          </div>` : `<div class="tools"><button class="size" id="wbShuffle">Shuffle</button></div>`}
+        <p class="muted">${esc(g.text)}</p>`;
+      el.querySelectorAll('.rack .tile').forEach(b => {
+        b.onclick = () => { const i = Number(b.dataset.i); st.sel = st.sel === i ? null : i; draw(); };
+      });
+      el.querySelectorAll('.wbc[data-r]').forEach(b => {
+        b.onclick = () => {
+          const r = Number(b.dataset.r), c = Number(b.dataset.c);
+          const p = placedAt(r, c);
+          if (p) { st.placed = st.placed.filter(x => x !== p); st.sel = null; return draw(); } // take it back
+          // No tile chosen? Use the first one that isn't on the board yet.
+          const i = st.sel !== null ? st.sel : st.order.find(k => !st.placed.some(x => x.i === k));
+          if (i === undefined) return;
+          st.placed.push({ r, c, i });
+          st.sel = null;
+          draw();
+        };
+      });
+      const on = (id, fn) => { const b = document.getElementById(id); if (b) b.onclick = fn; };
+      on('wbShuffle', () => { st.order.sort(() => Math.random() - 0.5); draw(); });
+      on('wbBack', () => { st.placed = []; st.sel = null; draw(); });
+      on('wbPlay', () => send('play', st.placed));
+      on('wbSwap', () => { if (confirm('Swap all your tiles for new ones? This ends your turn.')) send('swap'); });
+      on('wbPass', () => { if (confirm('Pass this turn?')) send('pass'); });
     };
     draw();
   },

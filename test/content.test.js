@@ -65,3 +65,18 @@ test('Other games\' content loads', () => {
   for (const f of ['drawing-words.json', 'imposter-words.json', 'deepcut.json']) assert.doesNotThrow(() => read(f), f);
   for (const c of read('imposter-words.json').categories) assert.ok(c.words.length >= 6, `imposter category ${c.name} needs 6+ words`);
 });
+
+test('Deep Cut: plenty of prompts, and no two answers in a prompt read the same', () => {
+  const DeepCut = require('../games/deepcut');
+  const prompts = read('deepcut.json').prompts;
+  assert.ok(prompts.length >= 40, 'enough prompts that games do not repeat quickly');
+  for (const p of prompts) {
+    assert.ok(p.answers.length >= 12, `${p.prompt} needs 12+ answers`);
+    const seen = new Map();
+    p.answers.forEach((a, i) => a.split('|').forEach(alt => {
+      const k = DeepCut.norm(alt);
+      assert.ok(!seen.has(k) || seen.get(k) === i, `${p.prompt}: "${alt}" clashes with "${p.answers[seen.get(k)]}"`);
+      seen.set(k, i);
+    }));
+  }
+});

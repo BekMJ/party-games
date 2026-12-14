@@ -114,14 +114,13 @@ const Sound = (() => {
     switch (g.type) {
       case 'jeopardy':
         if (g.phase === 'setup') { if (g.selectedCount !== pg.selectedCount) play('blip'); }
-        else if (entered('board') && pg.phase === 'setup') play('reveal');
+        else if ((entered('board') || entered('teams')) && pg.phase === 'setup') play('reveal');
         else if (entered('ddWager') || entered('finalWager')) play('sting');
-        else if (entered('ddAnswer') || entered('finalAnswer')) play('clue');
+        else if (entered('finalAnswer')) play('clue');
         else if (entered('finalReveal')) play('reveal');
-        else if (entered('reveal') && g.result && g.result.dd) play(g.result.winner ? 'correct' : 'wrong');
         else if (g.final && pg.final && (g.final.wagered > pg.final.wagered || g.final.answered > pg.final.answered)) play('blip');
-        else if (entered('clue')) play(pg.phase === 'judge' || pg.phase === 'answer' ? 'wrong' : 'clue');
-        else if (entered('answer')) play('buzz');
+        else if (g.phase === 'answer' && g.asking && g.asking.kind === 'steal' && !(pg.asking && pg.asking.kind === 'steal')) play('wrong');
+        else if (entered('answer')) play('clue');
         else if (entered('reveal')) play(g.result && g.result.winner ? 'correct' : 'wrong');
         break;
       case 'drawing':
@@ -146,8 +145,10 @@ const Sound = (() => {
         else if (entered('reveal')) play('reveal');
         else if (grew('done')) play('blip');
         break;
-      case 'wordgrid':
       case 'wordbuilder':
+        if (g.num !== pg.num) play(g.lastPlay && g.lastPlay.score ? 'correct' : 'clue');
+        break;
+      case 'wordgrid':
       case 'deepcut': {
         const playing = g.type === 'deepcut' ? 'answer' : 'play';
         if (g.phase === playing && (g.round !== pg.round || g.num !== pg.num)) play('clue');
@@ -164,9 +165,9 @@ const Sound = (() => {
   // ---------- countdown ticks in the last 5 seconds ----------
   // Only while players are racing the clock, not on results or game-over screens.
   const TICK_PHASES = {
-    jeopardy: ['clue', 'answer', 'ddAnswer', 'finalAnswer'], drawing: ['drawing'], imposter: ['vote', 'guess'],
+    jeopardy: ['answer', 'finalAnswer'], drawing: ['drawing'], imposter: ['vote', 'guess'],
     bluff: ['write', 'vote'], telephone: ['write', 'draw'],
-    wordgrid: ['play'], wordbuilder: ['play'], deepcut: ['answer'],
+    wordgrid: ['play'], wordbuilder: ['turn'], deepcut: ['answer'],
   };
   let lastSecond = null;
   setInterval(() => {

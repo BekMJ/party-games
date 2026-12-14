@@ -68,15 +68,15 @@ test('game settings, then Play again keeps them', async () => {
   await vip.until(s => s.game.screen === 'choice');
   vip.emit('action', { type: 'startGame', value: 'wordbuilder' });
   await vip.until(s => s.game.screen === 'settings');
-  vip.emit('action', { type: 'setSetting', value: { key: 'rounds', value: 5 } });
-  vip.emit('action', { type: 'setSetting', value: { key: 'rounds', value: 999 } }); // not an option: ignored
-  await tv.until(s => s.setup && s.setup.rows[0].options.find(o => o.on).value === 5);
+  vip.emit('action', { type: 'setSetting', value: { key: 'turns', value: 8 } });
+  vip.emit('action', { type: 'setSetting', value: { key: 'turns', value: 999 } }); // not an option: ignored
+  await tv.until(s => s.setup && s.setup.rows[0].options.find(o => o.on).value === 8);
   vip.emit('action', { type: 'confirmSetup' });
-  await tv.until(s => s.game && s.game.type === 'wordbuilder' && s.game.rounds === 5);
+  await tv.until(s => s.game && s.game.type === 'wordbuilder' && s.game.rounds === 8);
   tv.emit('host:action', { type: 'endGame' });
   await tv.until(s => !s.game);
   tv.emit('host:action', { type: 'playAgain' });
-  await tv.until(s => s.game && s.game.type === 'wordbuilder' && s.game.rounds === 5);
+  await tv.until(s => s.game && s.game.type === 'wordbuilder' && s.game.rounds === 8);
   vip.close(); tv.close();
 });
 

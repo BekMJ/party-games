@@ -2,12 +2,13 @@
 // Each prompt's answers are listed from most common to most obscure in
 // content/deepcut.json. Points for a correct answer:
 //   10 to 80 depending on how obscure it is, +20 if nobody else gave it.
-const { BaseGame, shuffle } = require('./base');
+const { BaseGame } = require('./base');
+const { drawFresh } = require('./fresh');
 const DATA = require('../content/deepcut.json');
 
 
 const norm = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
-  .replace(/^the\s+/, '').replace(/[^a-z0-9]/g, '');
+  .replace(/^the\s+/, '').replace(/[^a-z0-9+#]/g, ''); // keeps + and # so "C++" and "C#" aren't both "C"
 
 class DeepCut extends BaseGame {
   static title = 'Deep Cut';
@@ -26,7 +27,8 @@ class DeepCut extends BaseGame {
   ];
 
   start() {
-    this.prompts = shuffle(DATA.prompts).slice(0, this.setting('questions'));
+    // Prompts nobody has played recently first, so Play again brings new ones.
+    this.prompts = drawFresh('deepcut', DATA.prompts, this.setting('questions'), p => p.prompt);
     this.index = -1;
     this.nextPrompt();
   }
@@ -129,4 +131,5 @@ class DeepCut extends BaseGame {
   num() { return `Q${this.index + 1}/${this.prompts.length}:`; }
 }
 
+DeepCut.norm = norm; // for the tests
 module.exports = DeepCut;

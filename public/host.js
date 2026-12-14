@@ -252,23 +252,24 @@ function nextButton(main) {
   if (b) b.onclick = () => hostSend('next');
 }
 
-// Final Jeopardy: secret bets, one clue, everyone answers at once.
-function jeopardyFinal(main, g) {
+// Final Jeopardy: secret bets, one clue, every player (or team) answers at once.
+function jeopardyFinal(main, g, teams) {
   const f = g.final;
-  const head = `<h1 class="dd">🏁 FINAL JEOPARDY</h1><p class="status">Category: <b>${esc(f.category)}</b></p>`;
+  const who = g.teamMode ? 'Each team' : 'Everyone';
+  const head = `${teams}<h1 class="dd">🏁 FINAL JEOPARDY</h1><p class="status">Category: <b>${esc(f.category)}</b></p>`;
   if (g.phase === 'finalWager') {
     main.innerHTML = `<div class="center">${head}
-      <p>Bet any part of your score on your phone. Nobody else sees it.</p>
+      <p>${who} bets secretly on their phone. ${esc(g.betHelp)}</p>
       <p class="muted">${f.wagered} / ${f.total} bets in <span class="timer"></span></p></div>`;
   } else if (g.phase === 'finalAnswer') {
     main.innerHTML = `<div class="center">${head}
       <div class="cluecard"><div class="q">${esc(f.q)}</div></div>
-      <p>Type your answer on your phone.</p>
+      <p>${who} types an answer on their phone.</p>
       <p class="muted">${f.answered} / ${f.total} answered <span class="timer"></span></p></div>`;
   } else if (g.phase === 'finalJudge') {
     main.innerHTML = `<div class="center">${head}
       <div class="cluecard"><div class="q">${esc(f.q)}</div></div>
-      <p class="status">⚖️ <b>${esc(f.judge)}</b> is checking everyone's answers... <span class="timer"></span></p></div>`;
+      <p class="status">⚖️ <b>${esc(f.judge)}</b> is checking the answers... <span class="timer"></span></p></div>`;
   } else {
     main.innerHTML = `<div class="center">${head}
       <div class="cluecard"><div class="q">${esc(f.q)}</div></div>
@@ -350,8 +351,8 @@ const HOST_SCREENS = {
         ${grid}
         <div class="center side">
           <p class="muted">Round ${g.round} of ${g.rounds}</p>
-          <h2>Find words on your phone!</h2>
-          <p>Chain letters that touch (diagonals too), 3+ letters.<br>Only words <b>nobody else</b> finds score.</p>
+          <h2>Swipe words on your phone!</h2>
+          <p>Swipe across letters that touch (diagonals too), 3+ letters.<br>Only words <b>nobody else</b> finds score.</p>
           <div class="timer bigtimer"></div>
           <div class="counts">${g.counts.map(c => `<div>${esc(c.name)}: <b>${c.n}</b> words</div>`).join('')}</div>
         </div></div>`;
@@ -371,23 +372,25 @@ const HOST_SCREENS = {
   },
 
   wordbuilder(main, g) {
-    const tiles = `<div class="track big">${g.tiles.map(t => `<span class="tile">${t.l}<sub>${t.v}</sub></span>`).join('')}</div>`;
-    if (g.phase === 'play') {
-      main.innerHTML = `<div class="center">
-        <p class="muted">Round ${g.round} of ${g.rounds}</p>
-        <h1>Build the best word from these tiles!</h1>
-        ${tiles}
-        <p>Rare letters score more. Use all 7 for a <b>+50</b> bonus.</p>
+    const fresh = new Set(((g.lastPlay && g.lastPlay.cells) || []).map(([r, c]) => r + ',' + c));
+    const cells = g.board.map((row, r) => row.map((x, c) => x.l
+      ? `<div class="wbc tile ${fresh.has(r + ',' + c) ? 'new' : ''}">${x.l}<sub>${x.v}</sub></div>`
+      : `<div class="wbc ${x.b ? 'b' + x.b.replace('★', 'S') : ''}">${x.b || ''}</div>`).join('')).join('');
+    const lp = g.lastPlay;
+    const last = !lp ? '<p class="muted">The first word must cover the ★ in the middle.</p>'
+      : lp.swapped ? `<p class="muted">${esc(lp.name)} swapped their tiles.</p>`
+      : lp.passed ? `<p class="muted">${esc(lp.name)} ${esc(lp.passed)}.</p>`
+      : `<p class="status"><b>${esc(lp.name)}</b> played ${lp.words.map(w => `<b>${esc(w.word.toUpperCase())}</b> (${w.score})`).join(' + ')}${lp.bonus ? ` + all 7 tiles bonus (${lp.bonus})` : ''} = <b>${lp.score}</b> points</p>`;
+    main.innerHTML = `<div class="split wbsplit">
+      <div class="wboard tvboard" style="grid-template-columns:repeat(${g.board.length},1fr)">${cells}</div>
+      <div class="center side">
+        <p class="muted">Turn ${g.round} of ${g.rounds} each</p>
+        <h2>${esc(g.player || '')}'s turn</h2>
         <div class="timer bigtimer"></div>
-        <p class="muted">${g.submitted} player${g.submitted === 1 ? ' has' : 's have'} a word</p></div>`;
-      return;
-    }
-    main.innerHTML = `<div class="center">
-      ${tiles}
-      <div class="votes">${g.results.map(r => `<div class="vrow"><span>${esc(r.name)}: <b>${esc(r.word.toUpperCase()) || '—'}</b></span><b>${r.score}</b></div>`).join('')}</div>
-      <p class="status">Best possible word: <b>${esc(g.best.word)}</b> (${g.best.score} points)</p>
-      <button class="big" id="nextBtn">Next</button> <span class="timer"></span></div>`;
-    nextButton(main);
+        ${last}
+        <p class="muted">${g.bag} tile${g.bag === 1 ? '' : 's'} left in the bag</p>
+        <p class="muted legend"><span class="b2L">2L</span><span class="b3L">3L</span> letter ×2 / ×3 &nbsp; <span class="b2W">2W</span><span class="b3W">3W</span> word ×2 / ×3</p>
+      </div></div>`;
   },
 
   deepcut(main, g) {
@@ -429,6 +432,22 @@ const HOST_SCREENS = {
       document.getElementById('startBoard').onclick = () => hostSend('startBoard');
       return;
     }
+    if (g.phase === 'teams') {
+      main.innerHTML = `<div class="center">
+        <h1>Teams</h1>
+        <div class="teamcols">${g.sides.map(t => `<div class="teamcol" style="--c:${t.color}">
+          <h2>${esc(t.name)}</h2>${t.members.map(m => `<div>${esc(m)}</div>`).join('')}</div>`).join('')}</div>
+        <p class="status">Teammates take turns picking and typing; the rest of the team helps out loud.</p>
+        <button class="size" id="shuffleTeams">🔀 Shuffle teams</button>
+        <button class="big" id="teamsGo">Start ▶</button> <span class="timer"></span>
+      </div>`;
+      document.getElementById('shuffleTeams').onclick = () => hostSend('shuffleTeams');
+      document.getElementById('teamsGo').onclick = () => hostSend('teamsGo');
+      return;
+    }
+    // Team scores across the top (individual scores are in the sidebar already).
+    const teams = g.teamMode ? `<div class="teambar">${g.sides.map(t => `<div class="teamchip ${t.turn ? 'turn' : ''}" style="--c:${t.color}">
+      <b>${esc(t.name)}</b> <span>$${t.score}</span></div>`).join('')}</div>` : '';
     if (g.phase === 'board') {
       const rows = Math.max(...g.board.map(c => c.clues.length));
       let cells = g.board.map(c => `<div class="jhead">${esc(c.name)}</div>`).join('');
@@ -438,44 +457,46 @@ const HOST_SCREENS = {
           cells += `<div class="jcell ${cl && cl.used ? 'used' : ''}">${cl && !cl.used ? '$' + cl.value : ''}</div>`;
         });
       }
-      main.innerHTML = `
+      main.innerHTML = `${teams}
         <div class="jboard" style="grid-template-columns:repeat(${g.board.length},1fr)">${cells}</div>
-        <p class="status">${esc(g.picker)} is picking a clue... <span class="timer"></span></p>`;
+        <p class="status"><b>${esc(g.turn)}</b>'s turn${g.teamMode ? `: <b>${esc(g.player)}</b> is picking` : ' to pick a clue'}... <span class="timer"></span></p>`;
       return;
     }
-    if (g.phase.startsWith('final')) return jeopardyFinal(main, g);
+    if (g.phase.startsWith('final')) return jeopardyFinal(main, g, teams);
     const c = g.clue;
     if (g.phase === 'ddWager') {
-      main.innerHTML = `<div class="center">
+      main.innerHTML = `${teams}<div class="center">
         <h1 class="dd">🎯 DAILY DOUBLE!</h1>
         <p class="status">${esc(c.category)}</p>
-        <p>Only <b>${esc(g.picker)}</b> can answer. They're placing a bet... <span class="timer"></span></p></div>`;
+        <p>Only <b>${esc(g.turn)}</b> can answer this one. ${esc(g.player)} is placing a bet... <span class="timer"></span></p>
+        <p class="muted">${esc(g.betHelp)}</p></div>`;
       return;
     }
     let status = '';
-    if (g.phase === 'clue') {
-      const lw = g.lastWrong;
-      status = `${lw ? `<p class="bad">${esc(lw.name)} ${lw.typed ? `said "${esc(lw.typed)}" — wrong!` : 'ran out of time!'}</p>` : ''}
-        <p class="status">BUZZ IN on your phone! <span class="timer"></span></p>`;
-    } else if (g.phase === 'answer') {
-      status = `<p class="status"><b>${esc(g.buzzer)}</b> buzzed in and is typing... <span class="timer"></span></p>`;
-    } else if (g.phase === 'judge' || g.phase === 'ddJudge') {
+    const lw = g.lastWrong;
+    if (g.phase === 'answer') {
+      const a = g.asking;
+      const missed = a.kind === 'steal' && lw
+        ? `<p class="bad">${esc(lw.side)} ${lw.typed ? `said "${esc(lw.typed)}": not right!` : 'ran out of time!'}</p>` : '';
+      const line = a.kind === 'steal' ? `🦹 <b>${esc(a.player)}</b> gets one chance to steal it!`
+        : a.kind === 'dd' ? `🎯 <b>${esc(a.player)}</b> bet <b>$${g.wager}</b> and is typing...`
+        : `<b>${esc(a.player)}</b> is typing an answer${g.teamMode ? '. Team, help out!' : '...'}`;
+      status = `${missed}<p class="status">${line} <span class="timer"></span></p>`;
+    } else if (g.phase === 'judge') {
       const j = g.judging;
       status = `<p class="typed">${esc(j.player)} said: <b>"${esc(j.typed)}"</b></p>
-        <p class="status">⚖️ <b>${esc(j.judge)}</b> is judging on their phone... <span class="timer"></span></p>`;
-    } else if (g.phase === 'ddAnswer') {
-      status = `<p class="status">🎯 <b>${esc(g.picker)}</b> bet <b>$${g.wager}</b> and is typing... <span class="timer"></span></p>`;
+        <p class="status">Not an exact match. ⚖️ <b>${esc(j.judge)}</b> is deciding if it counts... <span class="timer"></span></p>`;
     } else if (g.phase === 'reveal') {
       const r = g.result;
-      const line = r.dd
+      const line = r.kind === 'dd'
         ? (r.winner ? `🎯 <b>${esc(r.winner)}</b> won the Daily Double! +$${r.value}` : `🎯 <b>${esc(r.loser)}</b> missed the Daily Double. -$${r.value}`)
-        : (r.winner ? `<b>${esc(r.winner)}</b> got it! +$${r.value}` : 'Nobody got it.');
-      const said = r.typed ? `<p class="muted">They said "${esc(r.typed)}"</p>` : '';
+        : (r.winner ? `<b>${esc(r.winner)}</b> ${r.kind === 'steal' ? 'stole it' : 'got it'}! +$${r.value}` : 'Nobody got it.');
+      const said = r.typed ? `<p class="muted">${esc(r.player)} said "${esc(r.typed)}"</p>` : '';
       status = `<p class="answer">${esc(r.answer)}</p><p class="status">${line}</p>${said}`;
     }
-    main.innerHTML = `
+    main.innerHTML = `${teams}
       <div class="cluecard">
-        <div class="cat">${esc(c.category)} – ${g.phase === 'ddAnswer' || g.phase === 'ddJudge' ? 'Daily Double' : '$' + c.value}</div>
+        <div class="cat">${esc(c.category)} – ${g.asking && g.asking.kind === 'dd' ? 'Daily Double' : '$' + c.value}</div>
         <div class="q">${esc(c.q)}</div>
       </div>
       ${status}`;

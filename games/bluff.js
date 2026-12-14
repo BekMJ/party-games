@@ -5,6 +5,7 @@
 //   The audience (people who joined a full room) votes too: +25 per audience fool.
 // Prompts live in content/bluff.json.
 const { BaseGame, shuffle } = require('./base');
+const { drawFresh } = require('./fresh');
 const DATA = require('../content/bluff.json');
 
 const TRUTH_POINTS = 100;
@@ -14,6 +15,10 @@ const AUDIENCE_FOOL_POINTS = 25;
 // "The Unicorn!" and "unicorn" count as the same answer.
 const norm = (s) => String(s).toLowerCase().trim()
   .replace(/^(the|a|an)\s+/, '').replace(/[^a-z0-9]/g, '');
+
+// Every answer is shown the same way (capitals, single spaces, no full stop at the
+// end), so nobody can spot the real one by how it was typed.
+const show = (s) => String(s).trim().replace(/\s+/g, ' ').replace(/[.!]+$/, '').toUpperCase();
 
 class Bluff extends BaseGame {
   static title = 'Bluff';
@@ -32,7 +37,8 @@ class Bluff extends BaseGame {
   ];
 
   start() {
-    this.prompts = shuffle(DATA.prompts).slice(0, this.setting('rounds'));
+    // Prompts nobody has played recently first, so Play again brings new ones.
+    this.prompts = drawFresh('bluff', DATA.prompts, this.setting('rounds'), p => p.q);
     this.index = -1;
     this.nextRound();
   }
@@ -87,7 +93,7 @@ class Bluff extends BaseGame {
       if (o.truth) who.forEach(id => give(id, TRUTH_POINTS));
       else for (const author of o.authors) give(author, who.length * FOOL_POINTS + aud * AUDIENCE_FOOL_POINTS);
       return {
-        text: o.text,
+        text: show(o.text),
         truth: !!o.truth,
         authors: o.authors.map(id => this.name(id)),
         pickers: who.map(id => this.name(id)),
@@ -157,7 +163,7 @@ class Bluff extends BaseGame {
       voted: this.votes ? this.votes.size : 0,
       players: this.participants ? this.active().length : 0,
       audienceVoted: this.audienceVotes ? this.audienceVotes.size : 0,
-      options: this.phase === 'vote' ? this.options.map(o => o.text) : null,
+      options: this.phase === 'vote' ? this.options.map(o => show(o.text)) : null,
       results: this.phase === 'reveal' ? this.results : null,
     };
   }
@@ -171,20 +177,20 @@ class Bluff extends BaseGame {
         if (this.lies.has(id)) return { screen: 'msg', title: 'Fake locked in 🤫', text: `"${this.lies.get(id)}"` };
         return {
           screen: 'text', key: 'bluff' + this.index, title: q,
-          text: 'Write a FAKE answer that sounds real.', action: 'lie',
+          text: 'Write a FAKE answer that sounds real. Every answer is shown in capitals, so nobody can tell which is yours.', action: 'lie',
           placeholder: 'Your fake answer...', feedback: this.feedback.get(id) || '',
         };
       case 'vote': {
         if (this.votes.has(id)) return { screen: 'msg', title: 'Vote locked in', text: 'Waiting for the others...' };
         return {
           screen: 'choice', key: 'bv' + this.index, title: 'Which one is TRUE?', text: q, action: 'vote',
-          options: this.options.map((o, i) => ({ label: o.text, value: i, disabled: o.authors.includes(id) }))
+          options: this.options.map((o, i) => ({ label: show(o.text), value: i, disabled: o.authors.includes(id) }))
             .filter(o => !o.disabled), // your own fake isn't shown
         };
       }
       case 'reveal': {
         const pts = (this.points && this.points.get(id)) || 0;
-        return { screen: 'msg', title: pts ? `+${pts} points` : 'No points this time', text: `The truth: ${this.prompt.a}` };
+        return { screen: 'msg', title: pts ? `+${pts} points` : 'No points this time', text: `The truth: ${show(this.prompt.a)}` };
       }
     }
     return { screen: 'msg', title: 'Bluff', text: '' };
@@ -194,7 +200,7 @@ class Bluff extends BaseGame {
     if (this.phase !== 'vote') return null;
     return {
       screen: 'choice', key: 'abv' + this.index, title: 'Audience: which one is TRUE?', text: this.prompt.q, action: 'vote',
-      options: this.options.map((o, i) => ({ label: o.text, value: i })),
+      options: this.options.map((o, i) => ({ label: show(o.text), value: i })),
     };
   }
 }
